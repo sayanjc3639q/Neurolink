@@ -185,7 +185,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         }
 
         return (
-          <CodeBlock key={idx} rawCode={rawCode}>
+          <CodeBlock key={idx} rawCode={rawCode} language={lang}>
             {children}
           </CodeBlock>
         );
