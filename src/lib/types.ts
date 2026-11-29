@@ -6,7 +6,7 @@ export interface TopicHeading {
   text: string;
 }
 
-export type TopicType = 'note' | 'comparison' | 'review' | 'blog';
+export type TopicType = 'note' | 'comparison' | 'review' | 'blog' | 'challenge';
 
 export interface Topic {
   slug: string;              // == doc id
@@ -18,7 +18,7 @@ export interface Topic {
   headings: TopicHeading[];
   outgoingLinks: string[];   // slugs this topic links to (max ~200)
   tags: string[];            // lowercase
-  topicType?: TopicType;     // 'note' (default), 'comparison', 'review', or 'blog'
+  topicType?: TopicType;     // 'note' (default), 'comparison', 'review', 'blog', or 'challenge'
   ignorePrefixSorting?: boolean; // If false (default), skip leading non-alphanumeric chars for A-Z grouping
   authorUid?: string;        // UID of creator/author
   authorEmail?: string;      // Email of author

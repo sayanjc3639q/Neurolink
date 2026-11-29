@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { BookOpen, Sparkles, Award, Calendar, PlusCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import {
   getUserPublications,
@@ -8,6 +9,7 @@ import {
   revokeWriterAccess,
 } from '../lib/topicsApi';
 import { Topic, WriterRecord } from '../lib/types';
+import { ContributionGraph } from '../components/ContributionGraph';
 
 export default function Profile() {
   const { user, isAdmin, canEdit, signOut, loading: authLoading } = useAuth();
@@ -99,12 +101,23 @@ export default function Profile() {
     );
   }
 
+  const challengeCount = publications.filter((p) => p.topicType === 'challenge').length;
+  const comparisonCount = publications.filter((p) => p.topicType === 'comparison').length;
+  const blogCount = publications.filter((p) => p.topicType === 'blog').length;
+
   return (
-    <div className="space-y-12 font-sans">
-      {/* Account Info */}
+    <div className="space-y-10 font-sans pb-16">
+      {/* Account Info & Dashboard Header */}
       <section className="border-b border-rule pb-6">
-        <div className="flex items-baseline justify-between mb-2">
-          <h1 className="font-serif font-semibold text-3xl text-ink tracking-tight">Account</h1>
+        <div className="flex items-baseline justify-between mb-4">
+          <div>
+            <h1 className="font-serif font-bold text-3xl sm:text-4xl text-ink tracking-tight">
+              Author Dashboard
+            </h1>
+            <p className="text-xs text-pencil mt-1">
+              Personal contribution ledger, research stream, and access controls.
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => signOut()}
@@ -114,47 +127,104 @@ export default function Profile() {
           </button>
         </div>
 
-        <div className="mt-4 space-y-2 text-sm">
-          <div className="flex items-center space-x-2">
-            <span className="text-pencil">Logged in as:</span>
-            <span className="text-ink font-medium">{user.email}</span>
+        {/* User Identity Badges */}
+        <div className="bg-margin/40 border border-rule p-4 rounded-xs flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="space-y-1.5">
+            <div className="flex items-center space-x-2">
+              <span className="text-pencil">Account:</span>
+              <span className="text-ink font-semibold">{user.email}</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="text-pencil">Author UID:</span>
+              <code className="font-mono text-[11px] bg-paper px-1.5 py-0.5 border border-rule text-ink">
+                {user.uid}
+              </code>
+            </div>
           </div>
 
           <div className="flex items-center space-x-2">
-            <span className="text-pencil">User UID:</span>
-            <code className="text-xs font-mono bg-margin px-1.5 py-0.5 border border-rule text-ink">
-              {user.uid}
-            </code>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <span className="text-pencil">Access role:</span>
+            <span className="text-pencil">Status:</span>
             {isAdmin ? (
-              <span className="text-xs font-semibold px-2 py-0.5 bg-marker text-marker-text border border-rule">
+              <span className="text-xs font-semibold px-2 py-0.5 bg-marker text-marker-text border border-rule rounded-xs">
                 Owner &amp; Administrator
               </span>
             ) : canEdit ? (
-              <span className="text-xs font-semibold px-2 py-0.5 bg-margin text-biro border border-rule">
+              <span className="text-xs font-semibold px-2 py-0.5 bg-margin text-biro border border-rule rounded-xs">
                 Authorized Writer
               </span>
             ) : (
-              <span className="text-xs text-pencil px-2 py-0.5 bg-margin border border-rule">
+              <span className="text-xs text-pencil px-2 py-0.5 bg-paper border border-rule rounded-xs">
                 Reader (Public)
               </span>
             )}
           </div>
         </div>
+
+        {/* Dashboard Metric Stream Cards (1 blog = 1 pt) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+          <div className="p-3 border border-rule bg-paper rounded-xs">
+            <div className="flex items-center space-x-1.5 text-xs text-pencil mb-1">
+              <Award className="w-3.5 h-3.5 text-biro" />
+              <span>Total Points</span>
+            </div>
+            <div className="text-2xl font-bold font-mono text-ink">{publications.length} pts</div>
+            <div className="text-[10px] text-pencil mt-0.5">1 pt per published topic</div>
+          </div>
+
+          <div className="p-3 border border-rule bg-paper rounded-xs">
+            <div className="flex items-center space-x-1.5 text-xs text-pencil mb-1">
+              <Sparkles className="w-3.5 h-3.5 text-pencil" />
+              <span>Design Challenges</span>
+            </div>
+            <div className="text-2xl font-bold font-mono text-ink">{challengeCount}</div>
+            <div className="text-[10px] text-pencil mt-0.5">Real-life architectures</div>
+          </div>
+
+          <div className="p-3 border border-rule bg-paper rounded-xs">
+            <div className="flex items-center space-x-1.5 text-xs text-pencil mb-1">
+              <BookOpen className="w-3.5 h-3.5 text-pencil" />
+              <span>Comparisons</span>
+            </div>
+            <div className="text-2xl font-bold font-mono text-ink">{comparisonCount}</div>
+            <div className="text-[10px] text-pencil mt-0.5">Technology trade-offs</div>
+          </div>
+
+          <div className="p-3 border border-rule bg-paper rounded-xs">
+            <div className="flex items-center space-x-1.5 text-xs text-pencil mb-1">
+              <Calendar className="w-3.5 h-3.5 text-pencil" />
+              <span>Technical Blogs</span>
+            </div>
+            <div className="text-2xl font-bold font-mono text-ink">{blogCount}</div>
+            <div className="text-[10px] text-pencil mt-0.5">Essays & deep dives</div>
+          </div>
+        </div>
       </section>
 
-      {/* Publications Count & List */}
-      <section className="border-b border-rule pb-8">
+      {/* GitHub-style Contribution Graph Section */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-serif font-semibold text-2xl text-ink">
+            Contribution Graph
+          </h2>
+          <span className="text-xs font-mono text-pencil">GitHub Heatmap Matrix</span>
+        </div>
+
+        <ContributionGraph topics={publications} />
+      </section>
+
+      {/* Publications Stream & List */}
+      <section className="border-t border-rule pt-8">
         <div className="flex items-baseline justify-between mb-4">
           <h2 className="font-serif font-semibold text-2xl text-ink">
-            My Publications ({publications.length})
+            My Publications Stream ({publications.length})
           </h2>
           {canEdit && (
-            <Link to="/new" className="text-xs text-biro hover:underline">
-              + Create new topic
+            <Link
+              to="/new"
+              className="inline-flex items-center space-x-1 text-xs text-biro hover:underline font-medium"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Create new topic</span>
             </Link>
           )}
         </div>
@@ -166,24 +236,50 @@ export default function Profile() {
           </div>
         ) : publications.length === 0 ? (
           <p className="text-pencil text-sm italic">
-            You haven&apos;t created any topics yet. Once you publish topics, they will appear here.
+            You haven&apos;t created any topics yet. Once you publish topics, they will earn contribution points and populate your graph.
           </p>
         ) : (
-          <div className="space-y-4">
+          <div className="divide-y divide-rule border border-rule bg-paper">
             {publications.map((topic) => (
-              <div key={topic.slug} className="flex items-baseline justify-between group">
-                <div>
-                  <Link
-                    to={`/t/${topic.slug}`}
-                    className="font-serif font-semibold text-base text-ink hover:text-biro transition-colors"
-                  >
-                    {topic.title}
-                  </Link>
+              <div key={topic.slug} className="p-4 flex items-baseline justify-between group hover:bg-margin/30 transition-colors">
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <Link
+                      to={`/t/${topic.slug}`}
+                      className="font-serif font-semibold text-base text-ink hover:text-biro transition-colors"
+                    >
+                      {topic.title}
+                    </Link>
+                    {topic.topicType && topic.topicType !== 'note' && (
+                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.2 border border-rule text-pencil bg-margin rounded-xs">
+                        {topic.topicType === 'challenge'
+                          ? 'Challenge'
+                          : topic.topicType === 'comparison'
+                          ? 'Comparison'
+                          : topic.topicType === 'review'
+                          ? 'Review'
+                          : 'Blog'}
+                      </span>
+                    )}
+                  </div>
                   {topic.summary && (
                     <p className="text-xs text-pencil font-serif italic line-clamp-1">
                       {topic.summary}
                     </p>
                   )}
+                  <div className="text-[11px] font-mono text-pencil flex items-center space-x-3 pt-1">
+                    <span>+1 contribution pt</span>
+                    <span>•</span>
+                    <span>
+                      {topic.createdAt?.toDate
+                        ? topic.createdAt.toDate().toLocaleDateString(undefined, {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        : 'Published'}
+                    </span>
+                  </div>
                 </div>
                 {canEdit && (
                   <Link
@@ -201,7 +297,7 @@ export default function Profile() {
 
       {/* Admin Panel (Visible ONLY to Owner/Admin) */}
       {isAdmin && (
-        <section className="space-y-6">
+        <section className="space-y-6 border-t border-rule pt-8">
           <div className="border-b border-rule pb-2">
             <h2 className="font-serif font-semibold text-2xl text-ink">Admin Panel</h2>
             <p className="text-xs text-pencil mt-1">

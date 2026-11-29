@@ -2,7 +2,7 @@ export interface GeneratedTopicResponse {
   title: string;
   summary: string;
   tags: string[];
-  topicType: 'note' | 'comparison' | 'review' | 'blog';
+  topicType: 'note' | 'comparison' | 'review' | 'blog' | 'challenge';
   contentHtml: string;
 }
 
@@ -11,7 +11,7 @@ const DEEPSEEK_API_KEY =
 
 export async function generateTopicWithDeepSeek(
   promptOrConcept: string,
-  type: 'note' | 'comparison' | 'review' | 'blog' = 'note'
+  type: 'note' | 'comparison' | 'review' | 'blog' | 'challenge' = 'note'
 ): Promise<GeneratedTopicResponse> {
   const systemPrompt = `You are an expert technical writer and computer science educator for "Neurolink", a Wikipedia-style technical knowledge base.
 Write a comprehensive study-note topic for the user's requested concept in clean, semantic HTML format suitable for ProseMirror/Tiptap.

@@ -37,7 +37,7 @@ interface TopicEditorProps {
     headings: any[];
     outgoingLinks: string[];
     tags: string[];
-    topicType?: 'note' | 'comparison' | 'review' | 'blog';
+    topicType?: 'note' | 'comparison' | 'review' | 'blog' | 'challenge';
     ignorePrefixSorting?: boolean;
   }) => Promise<void>;
   onDelete?: () => Promise<void>;
@@ -57,7 +57,7 @@ export function TopicEditor({
   const [title, setTitle] = useState(initialTopic?.title || initialTitle);
   const [slug, setSlug] = useState(initialTopic?.slug || titleToSlug(initialTitle));
   const [isSlugManual, setIsSlugManual] = useState(false);
-  const [topicType, setTopicType] = useState<'note' | 'comparison' | 'review' | 'blog'>(
+  const [topicType, setTopicType] = useState<'note' | 'comparison' | 'review' | 'blog' | 'challenge'>(
     initialTopic?.topicType || 'note'
   );
   const [ignorePrefixSorting, setIgnorePrefixSorting] = useState<boolean>(
@@ -349,7 +349,7 @@ export function TopicEditor({
     setSaveStatus('unsaved');
   };
 
-  const applyTemplate = (type: 'comparison' | 'review' | 'blog') => {
+  const applyTemplate = (type: 'comparison' | 'review' | 'blog' | 'challenge') => {
     if (!editor) return;
     if (editor.getText().trim() && !window.confirm('Apply template? This will append structure to your editor.')) {
       return;
@@ -429,6 +429,53 @@ export function TopicEditor({
 <p>Summarize critical lessons learned, key benchmarks, and actionable insights.</p>
 `)
         .run();
+    } else if (type === 'challenge') {
+      editor
+        .chain()
+        .focus()
+        .insertContent(`
+<h2>System Context & Constraints</h2>
+<p>Define the real-world operational scale (traffic volume, latency SLA, consistency requirements, network partitions, budget bounds).</p>
+<h2>Architecture & Component Topology</h2>
+<pre><code class="language-mermaid">graph TD
+    Client[Client Gateway] --> LoadBalancer[L4 / L7 Load Balancer]
+    LoadBalancer --> IngestionService[Stateless Ingestion Cluster]
+    IngestionService --> Queue[Kafka / Event Stream]
+    Queue --> Worker[Worker Fleet]
+    Worker --> Storage[(Distributed Datastore)]
+</code></pre>
+<p>Outline data flow, concurrency controls, and failure domains.</p>
+<h2>Failure Modes & Mitigations</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Failure Scenario</th>
+      <th>System Impact</th>
+      <th>Mitigation Strategy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Cascading node outage</td>
+      <td>Elevated latency & tail queue buildup</td>
+      <td>Circuit breakers, backpressure & exponential backoff</td>
+    </tr>
+    <tr>
+      <td>Network split / partition</td>
+      <td>Potential split-brain or stale reads</td>
+      <td>Raft consensus & bounded-staleness quorum reads</td>
+    </tr>
+    <tr>
+      <td>Hot partitions / skew</td>
+      <td>Single partition saturation</td>
+      <td>Salted keys, consistent hashing & replica spreading</td>
+    </tr>
+  </tbody>
+</table>
+<h2>Key Trade-offs & Post-Mortem Lessons</h2>
+<p><mark>System design is fundamentally the art of choosing which problems to live with.</mark> Document why alternative approaches were rejected and what invariants were prioritized.</p>
+`)
+        .run();
     }
   };
 
@@ -469,6 +516,7 @@ export function TopicEditor({
               <option value="comparison">Technology Comparison</option>
               <option value="review">Technology Review</option>
               <option value="blog">Technical Blog / Essay</option>
+              <option value="challenge">Real Life Design Challenge</option>
             </select>
           </div>
 
@@ -484,6 +532,14 @@ export function TopicEditor({
             </button>
             <span className="text-rule">|</span>
             <span className="text-pencil select-none">Templates:</span>
+            <button
+              type="button"
+              onClick={() => applyTemplate('challenge')}
+              className="hover:text-biro underline"
+            >
+              Design Challenge
+            </button>
+            <span className="text-rule">|</span>
             <button
               type="button"
               onClick={() => applyTemplate('comparison')}

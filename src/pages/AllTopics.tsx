@@ -80,6 +80,15 @@ export default function AllTopics() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveType('challenge')}
+              className={`hover:text-ink transition-colors ${
+                activeType === 'challenge' ? 'text-ink font-semibold border-b border-ink' : ''
+              }`}
+            >
+              Design Challenges
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveType('comparison')}
               className={`hover:text-ink transition-colors ${
                 activeType === 'comparison' ? 'text-ink font-semibold border-b border-ink' : ''

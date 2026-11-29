@@ -120,6 +120,8 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
                   ? 'Comparison'
                   : topic.topicType === 'review'
                   ? 'Review'
+                  : topic.topicType === 'challenge'
+                  ? 'Design Challenge'
                   : 'Technical Blog'}
               </span>
             )}
@@ -143,8 +145,16 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
         <TagChips tags={topic.tags || []} />
 
         {updatedDateStr && (
-          <div className="text-xs text-pencil font-sans mt-3">
-            Updated {updatedDateStr}
+          <div className="text-xs text-pencil font-sans mt-3 flex items-center space-x-3">
+            <span>Updated {updatedDateStr}</span>
+            {topic.contentText && (
+              <>
+                <span>•</span>
+                <span>
+                  {Math.max(1, Math.ceil(topic.contentText.split(/\s+/).filter(Boolean).length / 200))} min read ({topic.contentText.split(/\s+/).filter(Boolean).length} words)
+                </span>
+              </>
+            )}
           </div>
         )}
       </header>

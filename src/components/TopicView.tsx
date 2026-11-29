@@ -1,6 +1,7 @@
 import React from 'react';
 import { WikiLink } from './WikiLink';
 import { MermaidDiagram } from './MermaidDiagram';
+import { CodeBlock } from './CodeBlock';
 
 interface TopicViewProps {
   contentJson: string;
@@ -184,9 +185,9 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         }
 
         return (
-          <pre key={idx}>
-            <code>{children}</code>
-          </pre>
+          <CodeBlock key={idx} rawCode={rawCode}>
+            {children}
+          </CodeBlock>
         );
       }
       case 'horizontalRule':
