@@ -18,12 +18,14 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
   const { data: backlinks = [], isLoading: loadingBacklinks } = useBacklinks(slug);
   const { recordStep } = useTrailManager();
 
-  // Ensure window is scrolled to top immediately on slug change unless hash present
+  // Ensure window is scrolled to top immediately on slug change and once topic loads
   useEffect(() => {
     if (!window.location.hash) {
       window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
-  }, [slug]);
+  }, [slug, topic?.slug]);
 
   // Record into Trail and Reading history
   useEffect(() => {
