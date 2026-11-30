@@ -30,12 +30,13 @@ export function PromptLibraryPanel({
 
   const generatedPrompt = `You are an expert technical writer and computer science educator. Write an exhaustive, accurate, textbook-quality study-note topic for a Wikipedia-style technical wiki called “Neurolink”.
 
-Goal: completeness. A reader should not need any other source to understand the topic. Cover what was asked, and also what a thorough reader would want to know but did not think to ask.
+CORE MISSION: ABSOLUTE EXHAUSTIVE COMPLETENESS & BREADTH.
+A reader finishing this article MUST NOT need any other reference or website to understand this topic. It must cover what was asked, edge cases, underlying mechanics, and critically, SURFACING NEW AND OVERLOOKED TOPICS that normal articles and tutorials routinely miss (e.g. historical dead ends, subtle hardware/cache interactions, obscure failure modes, modern RFC evolutions, and cutting-edge adjacent techniques).
 
 TOPIC TO WRITE: ${topicName}
 CONTENT TYPE: ${selectedType.toUpperCase()} (${typeGuidanceMap[selectedType] || typeGuidanceMap.note})
 
-Audience: an intermediate developer building a mental model. Define every term before using it, but do not re-explain basics already covered by a linked prerequisite.
+Audience: an intermediate developer building an enduring mental model. Define every term before using it, but do not re-explain basics already covered by a linked prerequisite.
 
 ==== PART A: STRICT FORMAT SPECIFICATION (do not deviate) ====
 1. TITLE: a clear, concise name.
@@ -43,7 +44,7 @@ Audience: an intermediate developer building a mental model. Define every term b
 3. TAGS: 2 to 5 lowercase comma-separated tags (e.g. data-structures, algorithms, memory).
 4. BODY CONTENT (Markdown formatted for rich-text paste):
    - Use H2 (## Section Name) for major sections; these generate the table of contents. Use H3 (### Sub-concept) for deeper breakdowns.
-   - INTERLINKING: link related concepts, prerequisites, alternatives and related technologies with [[Topic Title]] syntax (e.g. "implemented using [[Binary Search]]", "measured in [[Big-O Notation]]"). Use canonical Wikipedia-style titles. Aim for 15+ distinct links, one link per term per section. No links inside code blocks or headings.
+   - INTERLINKING: link related concepts, prerequisites, alternatives and related technologies with [[Topic Title]] syntax (e.g. "implemented using [[Binary Search]]", "measured in [[Big-O Notation]]"). Use canonical Wikipedia-style titles. Aim for 20+ distinct links, one link per term per section. No links inside code blocks or headings.
    - MERMAID DIAGRAM: include at least one informative diagram in a \`\`\`mermaid code block (architecture, sequence, flowchart, state, or memory layout). Valid Mermaid syntax only, each with a one-line lead-in sentence. Add more if different aspects need different diagram types.
    - COMPARISON TABLE: include at least one Markdown table comparing complexities, trade-offs, operations, or alternatives. Add a second table if there is another meaningful axis.
    - CODE SNIPPET: provide a clean, annotated, correct, runnable, minimal example in a fenced code block with the language specified (e.g. \`\`\`python or \`\`\`typescript). Comments explain why, not only what. Show example output where useful.
@@ -61,6 +62,10 @@ Before generating, THINK FIRST:
    - If it's a systems challenge / architecture: Focus on Operational Scale & SLA Bounds, Component Topology, Hotspot Mitigations, Network Partition Quorums, and Cost-at-Scale.
    - If it's a language concept (e.g., Rust Lifetimes, Python GIL, Go Goroutines): Focus on Compiler Checking Rules, Runtime Memory Footprint, Scheduling / Assembly Invariants, and Profiling / Escape Analysis.
 3. Select 6 to 9 custom H2 headings that directly fit this topic. Merge or omit anything that does not add deep technical value.
+4. UNCOVER WHAT NORMAL ARTICLES MISS: Dedicate sections or explicit sub-sections to non-obvious nuances, such as:
+   - What happens at the hardware/OS boundary (kernel bypass, CPU branch prediction, memory alignment, syscall costs).
+   - Historical predecessors that failed and WHY they were abandoned.
+   - Obscure edge cases, silent corruption risks, or security attack surfaces.
 
 ==== PART C: QUALITY RULES ====
 - Accuracy over volume: never fabricate facts, dates, names, benchmarks, version numbers or references. If unsure, state the uncertainty plainly or omit the claim.
@@ -68,8 +73,8 @@ Before generating, THINK FIRST:
 - Every paragraph must add information. No repetition, padding or vague praise.
 - Prefer short paragraphs and tight sentences; use bullets only for genuinely list-like content.
 - MANDATORY CLOSING SECTIONS (Order matters): Every article MUST conclude with a "## Related Topics" section placed immediately before "## Further Reading".
-  * "## Related Topics": A bulleted list of 5 to 8 closely adjacent concepts, alternatives, or prerequisites, each formatted as a [[Topic Title]] wiki-link with a brief one-line context of how it connects.
-  * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C), and authoritative documentation (titles and authors only; no invented URLs).
+  * "## Related Topics": A rich bulleted list of 6 to 10 adjacent concepts, sister technologies, prerequisites, and non-obvious related ideas that ordinary articles miss, each formatted as a [[Topic Title]] wiki-link with a brief one-line explanation of its conceptual bridge.
+  * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C/IEEE), and authoritative documentation (titles and authors only; no invented URLs).
 - No emojis and no exclamation marks anywhere.
 
 ==== PART D: OUTPUT FORMAT ====
@@ -87,7 +92,7 @@ TAGS:
 BODY:
 <full Markdown body>
 
-Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 15+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; "## Related Topics" is explicitly included immediately above "## Further Reading"; no emojis or exclamation marks; no invented facts. Do not print this check.`;
+Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 20+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; non-obvious/frequently missed concepts included; "## Related Topics" is explicitly included immediately above "## Further Reading"; no emojis or exclamation marks; no invented facts. Do not print this check.`;
 
   const handleCopy = async () => {
     try {

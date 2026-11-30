@@ -194,12 +194,12 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         return <hr key={idx} className="my-8 border-rule" />;
       case 'image':
         return (
-          <figure key={idx} className="my-6">
+          <figure key={idx} className="my-6 max-w-2xl mx-auto">
             <img
               src={node.attrs?.src}
               alt={node.attrs?.alt || 'Topic illustration'}
               title={node.attrs?.title || ''}
-              className="max-w-full h-auto border border-rule rounded mx-auto"
+              className="max-w-full max-h-[480px] object-contain border border-rule rounded mx-auto"
               loading="lazy"
             />
             {node.attrs?.title && (

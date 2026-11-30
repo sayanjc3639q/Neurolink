@@ -135,16 +135,16 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
         </div>
 
         {/* Inline Diagram Viewport */}
-        <div className="p-6 bg-margin/20 overflow-x-auto flex justify-center items-center min-h-[180px]">
+        <div className="p-4 bg-margin/20 overflow-x-auto flex justify-center items-center max-h-[460px] min-h-[160px]">
           {svgHtml ? (
             <div
               ref={containerRef}
               style={{
                 transform: `scale(${zoomLevel})`,
-                transformOrigin: 'center center',
+                transformOrigin: 'top center',
                 transition: 'transform 0.15s ease-out',
               }}
-              className="w-full flex justify-center [&>svg]:w-auto [&>svg]:max-w-none [&>svg]:h-auto cursor-zoom-in"
+              className="w-full flex justify-center [&>svg]:max-w-full [&>svg]:max-h-[420px] [&>svg]:h-auto [&>svg]:w-auto cursor-zoom-in"
               onClick={() => {
                 setLightboxZoom(1.3);
                 setIsLightboxOpen(true);
