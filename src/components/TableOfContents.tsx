@@ -37,23 +37,23 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   if (headings.length === 0) return null;
 
   return (
-    <div className="sticky top-[70px] max-h-[calc(100vh-90px)] overflow-y-auto pr-2 text-xs font-sans select-none">
+    <div className="text-xs font-sans select-none">
       <div className="text-[11px] font-semibold text-pencil uppercase tracking-wider mb-2.5 pb-1 border-b border-rule">
         Contents
       </div>
-      <nav className="space-y-1">
+      <nav className="space-y-0.5">
         {headings.map((h) => {
           const isActive = activeId === h.id;
           return (
             <a
               key={h.id}
               href={`#${h.id}`}
-              className={`block text-[12.5px] py-1 leading-snug transition-colors ${
-                h.level === 3 ? 'pl-2.5 text-pencil' : 'pl-0'
+              className={`block text-[12px] py-1 leading-snug transition-colors rounded-xs ${
+                h.level === 3 ? 'pl-3 text-pencil' : 'pl-1.5'
               } ${
                 isActive
-                  ? 'text-biro font-semibold border-l-2 border-biro pl-2 -ml-[9px] bg-margin/40'
-                  : 'text-pencil hover:text-ink'
+                  ? 'text-biro font-semibold border-l-2 border-biro bg-margin/50'
+                  : 'text-pencil hover:text-ink hover:bg-margin/30'
               }`}
             >
               {h.text}

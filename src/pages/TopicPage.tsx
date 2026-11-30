@@ -38,9 +38,11 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
   useEffect(() => {
     if (topic) {
       setRightMargin(
-        <div className="space-y-8 font-sans">
+        <div className="flex flex-col space-y-6 font-sans pb-8">
           <TableOfContents headings={topic.headings || []} />
-          <BacklinksPanel backlinks={backlinks} loading={loadingBacklinks} />
+          <div className="pt-4 border-t border-rule">
+            <BacklinksPanel backlinks={backlinks} loading={loadingBacklinks} />
+          </div>
           {isOwner && (
             <div className="pt-4 border-t border-rule">
               <Link
