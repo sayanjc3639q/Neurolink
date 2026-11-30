@@ -2,6 +2,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+import { AppearanceProvider } from './context/AppearanceContext';
 import { Layout } from './components/Layout';
 import { SearchPalette } from './components/SearchPalette';
 import Home from './pages/Home';
@@ -60,36 +61,38 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Layout rightMargin={rightMargin} onOpenSearch={() => setIsSearchOpen(true)}>
-        <Routes>
-          <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} />} />
-          <Route path="/t/:slug" element={<TopicPage setRightMargin={setRightMargin} />} />
-          <Route
-            path="/new"
-            element={
-              <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
-                <NewTopicPage setRightMargin={setRightMargin} />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/t/:slug/edit"
-            element={
-              <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
-                <EditTopicPage setRightMargin={setRightMargin} />
-              </Suspense>
-            }
-          />
-          <Route path="/topics" element={<AllTopics />} />
-          <Route path="/recent" element={<RecentChanges />} />
-          <Route path="/tag/:tag" element={<TagPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Layout>
+      <AppearanceProvider>
+        <Layout rightMargin={rightMargin} onOpenSearch={() => setIsSearchOpen(true)}>
+          <Routes>
+            <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} />} />
+            <Route path="/t/:slug" element={<TopicPage setRightMargin={setRightMargin} />} />
+            <Route
+              path="/new"
+              element={
+                <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
+                  <NewTopicPage setRightMargin={setRightMargin} />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/t/:slug/edit"
+              element={
+                <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
+                  <EditTopicPage setRightMargin={setRightMargin} />
+                </Suspense>
+              }
+            />
+            <Route path="/topics" element={<AllTopics />} />
+            <Route path="/recent" element={<RecentChanges />} />
+            <Route path="/tag/:tag" element={<TagPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Layout>
 
-      <SearchPalette isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+        <SearchPalette isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      </AppearanceProvider>
     </QueryClientProvider>
   );
 }

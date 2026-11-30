@@ -11,11 +11,15 @@ import {
   User,
   LogOut,
   LogIn,
+  Sliders,
+  Bookmark,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { ThemeToggle } from './ThemeToggle';
 import { TrailRail, MobileTrail, useTrailManager } from './Trail';
 import { getAllIndexedTopics } from '../lib/searchIndex';
+import { AppearanceSidebar } from './AppearanceSidebar';
+import { FreeTranslator } from './FreeTranslator';
+import { useAppearance } from '../context/AppearanceContext';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,12 +32,16 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { trail, clearTrail } = useTrailManager();
+  const { contentWidth } = useAppearance();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showAppearance, setShowAppearance] = useState(true);
+  const [searchInput, setSearchInput] = useState('');
 
   const currentSlugMatch = location.pathname.match(/^\/t\/([^\/]+)/);
   const currentSlug = currentSlugMatch ? currentSlugMatch[1] : undefined;
+  const isEditing = location.pathname.endsWith('/edit') || location.pathname === '/new';
 
-  // Auto-close mobile drawer whenever route changes
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
@@ -48,100 +56,162 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
     }
   };
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchInput.trim()) {
+      onOpenSearch();
+    } else {
+      onOpenSearch();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
-      {/* Mobile Top Navbar (<768px) */}
-      <header className="md:hidden border-b border-rule bg-paper px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center space-x-3">
+      {/* 1. Wikipedia Top Header Bar (Vector 2022) */}
+      <header className="border-b border-rule bg-paper px-4 lg:px-6 py-2.5 sticky top-0 z-40 flex items-center justify-between text-xs">
+        {/* Left Section: Menu Toggle + Wikipedia Logo & Wordmark */}
+        <div className="flex items-center space-x-3 sm:space-x-4">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 text-pencil hover:text-ink hover:bg-margin border border-rule rounded-sm focus:outline-none"
-            aria-label="Open navigation menu"
+            className="md:hidden p-1.5 text-pencil hover:text-ink hover:bg-margin border border-rule rounded-xs"
+            aria-label="Toggle navigation menu"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
-          <Link to="/" className="font-serif font-semibold text-lg text-ink">
-            Neurolink
+
+          <Link to="/" className="flex items-center space-x-2.5 group">
+            <div className="w-7 h-7 bg-ink text-paper font-serif font-black flex items-center justify-center text-sm rounded-xs border border-rule group-hover:bg-biro transition-colors shadow-2xs">
+              N
+            </div>
+            <div className="flex flex-col leading-none">
+              <span className="font-serif font-bold text-lg text-ink tracking-tight">
+                NEUROLINK
+              </span>
+              <span className="text-[9px] font-sans text-pencil tracking-wider uppercase">
+                The Free Encyclopedia
+              </span>
+            </div>
           </Link>
         </div>
 
-        <div className="flex items-center space-x-2 text-sm">
+        {/* Center Section: Wikipedia Search Bar */}
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex-1 max-w-lg mx-4 hidden sm:flex items-center"
+        >
+          <div className="relative w-full flex items-center">
+            <Search className="w-3.5 h-3.5 absolute left-3 text-pencil pointer-events-none" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onClick={onOpenSearch}
+              placeholder="Search Neurolink (Ctrl+K or /)"
+              className="w-full bg-paper border border-rule hover:border-pencil focus:border-biro pl-9 pr-14 py-1.5 text-xs text-ink placeholder:text-pencil rounded-xs focus:outline-none transition-colors"
+            />
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="absolute right-1 px-2.5 py-0.5 bg-margin border border-rule hover:border-ink text-pencil hover:text-ink text-[11px] font-medium rounded-xs transition-colors"
+            >
+              Search
+            </button>
+          </div>
+        </form>
+
+        {/* Right Section: Free Translation, Appearance toggle & User Auth */}
+        <div className="flex items-center space-x-3 text-xs">
+          {/* Free Web Translator */}
+          <FreeTranslator />
+
+          {/* Appearance Toggle */}
           <button
             type="button"
-            onClick={onOpenSearch}
-            className="text-pencil hover:text-ink py-1 px-2.5 border border-rule text-xs flex items-center space-x-1.5 rounded-sm"
+            onClick={() => setShowAppearance((prev) => !prev)}
+            className={`hidden lg:flex items-center space-x-1 px-2 py-1 rounded-xs border transition-colors ${
+              showAppearance
+                ? 'bg-margin border-rule text-ink font-medium'
+                : 'border-transparent text-pencil hover:text-ink hover:bg-margin'
+            }`}
+            title="Toggle Appearance settings"
           >
-            <Search className="w-3.5 h-3.5" />
-            <span>Search</span>
+            <Sliders className="w-3.5 h-3.5" />
+            <span>Appearance</span>
           </button>
-          <ThemeToggle />
+
+          {/* User Account / Sign In */}
+          {user ? (
+            <div className="flex items-center space-x-2">
+              <Link
+                to="/profile"
+                className="flex items-center space-x-1 text-biro hover:underline font-medium"
+              >
+                <User className="w-3 h-3" />
+                <span className="hidden md:inline">{user.email?.split('@')[0]}</span>
+              </Link>
+              <span className="text-pencil select-none">|</span>
+              <button
+                type="button"
+                onClick={() => signOut()}
+                className="text-pencil hover:text-ink"
+              >
+                Log out
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center space-x-2">
+              <Link to="/login" className="text-biro hover:underline font-medium">
+                Log in
+              </Link>
+            </div>
+          )}
         </div>
       </header>
 
-      {/* Mobile Sidebar / Drawer (Slide in from left) */}
+      {/* Mobile Drawer (Left) */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-ink/40 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-
-          {/* Drawer content */}
           <aside className="relative w-4/5 max-w-[280px] bg-paper border-r border-rule h-full flex flex-col p-5 shadow-xl z-10 overflow-y-auto">
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-rule mb-5">
-              <Link
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="font-serif font-semibold text-xl text-ink tracking-tight"
-              >
-                Neurolink
-              </Link>
+            <div className="flex items-center justify-between pb-3 border-b border-rule mb-4">
+              <span className="font-serif font-bold text-lg text-ink">Navigation</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1 text-pencil hover:text-ink border border-rule rounded-sm"
-                aria-label="Close menu"
+                className="p-1 text-pencil hover:text-ink border border-rule rounded-xs"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Quick Search */}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenSearch();
-              }}
-              className="w-full text-left bg-margin border border-rule px-3 py-2 text-xs text-pencil hover:text-ink flex items-center justify-between mb-5 focus:outline-none rounded-sm"
-            >
-              <div className="flex items-center space-x-2">
-                <Search className="w-3.5 h-3.5" />
-                <span>Search notes</span>
-              </div>
-              <kbd className="font-mono text-[10px] text-pencil">Ctrl K</kbd>
-            </button>
-
-            {/* Navigation Links with Icons */}
-            <nav className="flex flex-col space-y-2 text-sm">
+            <nav className="flex flex-col space-y-1.5 text-xs">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center space-x-2 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-xs"
+              >
+                <BookOpen className="w-4 h-4 text-pencil" />
+                <span>Main Page</span>
+              </Link>
               <Link
                 to="/topics"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center space-x-2.5 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-sm transition-colors"
+                className="flex items-center space-x-2 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-xs"
               >
-                <BookOpen className="w-4 h-4 text-pencil shrink-0" />
-                <span>All topics</span>
+                <BookOpen className="w-4 h-4 text-pencil" />
+                <span>All topics (A–Z)</span>
               </Link>
               <Link
                 to="/recent"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center space-x-2.5 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-sm transition-colors"
+                className="flex items-center space-x-2 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-xs"
               >
-                <Clock className="w-4 h-4 text-pencil shrink-0" />
+                <Clock className="w-4 h-4 text-pencil" />
                 <span>Recent changes</span>
               </Link>
               <button
@@ -150,72 +220,34 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
                   setMobileMenuOpen(false);
                   handleRandomTopic();
                 }}
-                className="w-full text-left flex items-center space-x-2.5 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-sm transition-colors"
+                className="w-full text-left flex items-center space-x-2 text-pencil hover:text-ink py-1.5 px-2 hover:bg-margin rounded-xs"
               >
-                <Shuffle className="w-4 h-4 text-pencil shrink-0" />
-                <span>Random topic</span>
+                <Shuffle className="w-4 h-4 text-pencil" />
+                <span>Random article</span>
               </button>
               {isOwner && (
                 <Link
                   to="/new"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center space-x-2.5 text-ink font-medium hover:text-biro py-1.5 px-2 hover:bg-margin rounded-sm transition-colors"
+                  className="flex items-center space-x-2 text-biro font-medium py-1.5 px-2 hover:bg-margin rounded-xs"
                 >
-                  <PlusCircle className="w-4 h-4 text-biro shrink-0" />
-                  <span>New topic</span>
+                  <PlusCircle className="w-4 h-4 text-biro" />
+                  <span>+ Create article</span>
                 </Link>
               )}
             </nav>
 
             {/* Mobile Trail */}
             <div className="flex-1 mt-6 pt-4 border-t border-rule">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-pencil mb-2">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-pencil mb-2">
                 Reading Trail
               </div>
               <TrailRail currentSlug={currentSlug} trail={trail} onClear={clearTrail} />
             </div>
 
-            {/* Drawer Footer */}
-            <div className="pt-4 border-t border-rule mt-auto flex flex-col space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <ThemeToggle />
-                {user ? (
-                  <div className="flex items-center space-x-2">
-                    <Link
-                      to="/profile"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center space-x-1 text-pencil hover:text-ink font-medium"
-                    >
-                      <User className="w-3.5 h-3.5" />
-                      <span>Profile</span>
-                    </Link>
-                    <span className="text-pencil select-none">/</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        signOut();
-                      }}
-                      className="flex items-center space-x-1 text-pencil hover:text-ink"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Sign out</span>
-                    </button>
-                  </div>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center space-x-1 text-pencil hover:text-ink"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Sign in</span>
-                  </Link>
-                )}
-              </div>
-              {isOwner && (
-                <div className="text-[11px] text-pencil">Owner / Writer session</div>
-              )}
+            {/* Mobile Appearance */}
+            <div className="mt-4 pt-4 border-t border-rule">
+              <AppearanceSidebar />
             </div>
           </aside>
         </div>
@@ -226,122 +258,133 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
         <MobileTrail currentSlug={currentSlug} trail={trail} />
       </div>
 
-      {/* Main 3-column layout */}
-      <div className="flex-1 flex max-w-[1440px] w-full mx-auto justify-between">
-        {/* Left Rail (Desktop >= 768px) */}
-        <aside className="hidden md:flex flex-col w-[220px] shrink-0 border-r border-rule bg-margin min-h-screen p-5 sticky top-0 h-screen overflow-y-auto">
-          {/* Brand */}
-          <Link to="/" className="font-serif font-semibold text-xl text-ink tracking-tight mb-6">
-            Neurolink
-          </Link>
-
-          {/* Quick Search Button */}
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="w-full text-left bg-paper border border-rule px-3 py-1.5 text-xs text-pencil hover:text-ink flex items-center justify-between mb-6 focus:outline-none"
-          >
-            <div className="flex items-center space-x-2">
-              <Search className="w-3.5 h-3.5" />
-              <span>Search notes</span>
-            </div>
-            <kbd className="font-mono text-[10px] text-pencil">Ctrl K</kbd>
-          </button>
-
-          {/* Navigation Links with Icons */}
-          <nav className="flex flex-col space-y-1.5 text-sm">
+      {/* 2. Main Wikipedia 3-Column Grid */}
+      <div className="flex-1 flex w-full mx-auto justify-between">
+        {/* Left Wikipedia Navigation Sidebar */}
+        <aside className="hidden md:flex flex-col w-[210px] shrink-0 border-r border-rule bg-paper min-h-[calc(100vh-48px)] p-4 sticky top-[48px] h-[calc(100vh-48px)] overflow-y-auto text-xs">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-pencil mb-2">
+            Navigation
+          </div>
+          <nav className="flex flex-col space-y-1">
+            <Link
+              to="/"
+              className={`flex items-center space-x-2 py-1 px-1.5 rounded-xs transition-colors ${
+                location.pathname === '/' ? 'text-ink font-semibold bg-margin' : 'text-pencil hover:text-ink hover:bg-margin/50'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>Main Page</span>
+            </Link>
             <Link
               to="/topics"
-              className="flex items-center space-x-2 text-pencil hover:text-ink py-1 px-1.5 hover:bg-paper/50 rounded-xs transition-colors"
+              className={`flex items-center space-x-2 py-1 px-1.5 rounded-xs transition-colors ${
+                location.pathname === '/topics' ? 'text-ink font-semibold bg-margin' : 'text-pencil hover:text-ink hover:bg-margin/50'
+              }`}
             >
-              <BookOpen className="w-4 h-4 text-pencil shrink-0" />
-              <span>All topics</span>
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>All articles (A–Z)</span>
             </Link>
             <Link
               to="/recent"
-              className="flex items-center space-x-2 text-pencil hover:text-ink py-1 px-1.5 hover:bg-paper/50 rounded-xs transition-colors"
+              className={`flex items-center space-x-2 py-1 px-1.5 rounded-xs transition-colors ${
+                location.pathname === '/recent' ? 'text-ink font-semibold bg-margin' : 'text-pencil hover:text-ink hover:bg-margin/50'
+              }`}
             >
-              <Clock className="w-4 h-4 text-pencil shrink-0" />
+              <Clock className="w-3.5 h-3.5 shrink-0" />
               <span>Recent changes</span>
             </Link>
             <button
               type="button"
               onClick={handleRandomTopic}
-              className="w-full text-left flex items-center space-x-2 text-pencil hover:text-ink py-1 px-1.5 hover:bg-paper/50 rounded-xs transition-colors"
+              className="w-full text-left flex items-center space-x-2 py-1 px-1.5 text-pencil hover:text-ink hover:bg-margin/50 rounded-xs transition-colors"
             >
-              <Shuffle className="w-4 h-4 text-pencil shrink-0" />
-              <span>Random topic</span>
+              <Shuffle className="w-3.5 h-3.5 shrink-0" />
+              <span>Random article</span>
             </button>
             {isOwner && (
               <Link
                 to="/new"
-                className="flex items-center space-x-2 text-ink font-medium hover:text-biro py-1 px-1.5 hover:bg-paper/50 rounded-xs transition-colors"
+                className={`flex items-center space-x-2 py-1 px-1.5 rounded-xs transition-colors ${
+                  location.pathname === '/new' ? 'text-biro font-semibold bg-margin' : 'text-biro hover:underline'
+                }`}
               >
-                <PlusCircle className="w-4 h-4 text-biro shrink-0" />
-                <span>+ New topic</span>
+                <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>+ Create article</span>
               </Link>
             )}
           </nav>
 
-          {/* The Trail */}
-          <div className="flex-1 mt-4">
+          {/* Reading Trail */}
+          <div className="flex-1 mt-6 pt-4 border-t border-rule">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-pencil mb-2">
+              Reading Trail
+            </div>
             <TrailRail currentSlug={currentSlug} trail={trail} onClear={clearTrail} />
           </div>
 
-          {/* Rail Footer */}
-          <div className="pt-6 border-t border-rule mt-auto flex flex-col space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <ThemeToggle />
-              {user ? (
-                <div className="flex items-center space-x-2">
-                  <Link
-                    to="/profile"
-                    className="flex items-center space-x-1 text-pencil hover:text-ink font-medium"
-                  >
-                    <User className="w-3.5 h-3.5" />
-                    <span>Profile</span>
-                  </Link>
-                  <span className="text-pencil select-none">/</span>
-                  <button
-                    type="button"
-                    onClick={() => signOut()}
-                    className="flex items-center space-x-1 text-pencil hover:text-ink"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign out</span>
-                  </button>
-                </div>
-              ) : (
-                <Link
-                  to="/login"
-                  className="flex items-center space-x-1 text-pencil hover:text-ink"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign in</span>
-                </Link>
-              )}
-            </div>
-            {isOwner && (
-              <Link to="/profile" className="text-[11px] text-pencil hover:text-ink">
-                Owner / Writer session
+          {/* Left Footer Info */}
+          <div className="pt-4 border-t border-rule mt-auto text-[11px] text-pencil">
+            {isOwner ? (
+              <Link to="/profile" className="text-biro hover:underline block">
+                Owner session
               </Link>
+            ) : (
+              <span>Public reader mode</span>
             )}
           </div>
         </aside>
 
-        {/* Center Article Content */}
-        <main className="flex-1 min-w-0 px-6 sm:px-10 py-8 md:py-12 flex justify-start">
-          <div className="w-full max-w-4xl">{children}</div>
+        {/* Center Reading / Article Viewport */}
+        <main className="flex-1 min-w-0 px-6 sm:px-10 py-6 md:py-8 flex justify-start">
+          <div
+            className={`w-full transition-all duration-150 ${
+              contentWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'
+            }`}
+          >
+            {/* Wikipedia Article Action Tabs Header (Article / Talk / Read / Edit / History) */}
+            <div className="flex items-center justify-between border-b border-rule mb-6 text-xs font-sans pb-1 select-none">
+              <div className="flex items-center space-x-4">
+                <span className="font-semibold text-ink border-b-2 border-biro pb-1.5 -mb-[5px]">
+                  {location.pathname === '/'
+                    ? 'Main Page'
+                    : isEditing
+                    ? 'Editor'
+                    : location.pathname.startsWith('/profile')
+                    ? 'Dashboard'
+                    : 'Article'}
+                </span>
+                <span className="text-pencil cursor-not-allowed hover:text-pencil opacity-60">
+                  Talk
+                </span>
+              </div>
+
+              <div className="flex items-center space-x-4">
+                <span className="text-ink font-medium">Read</span>
+                {currentSlug && isOwner && !isEditing && (
+                  <Link
+                    to={`/t/${currentSlug}/edit`}
+                    className="text-biro hover:underline"
+                  >
+                    Edit
+                  </Link>
+                )}
+                <Link to="/recent" className="text-pencil hover:text-ink">
+                  View history
+                </Link>
+                <Bookmark className="w-3.5 h-3.5 text-pencil cursor-pointer hover:text-ink" />
+              </div>
+            </div>
+
+            {children}
+          </div>
         </main>
 
-        {/* Right Margin (Desktop >= 1100px) */}
-        <aside className="hidden lg:block w-[260px] shrink-0 border-l border-rule bg-margin min-h-screen p-5 sticky top-0 h-screen overflow-y-auto">
-          {rightMargin || (
-            <div className="text-xs text-pencil font-sans">
-              No additional notes for this view.
-            </div>
-          )}
-        </aside>
+        {/* Right Margin: Wikipedia Appearance Sidebar or Right Notes */}
+        {showAppearance && (
+          <aside className="hidden lg:block w-[240px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-48px)] p-5 sticky top-[48px] h-[calc(100vh-48px)] overflow-y-auto">
+            {rightMargin || <AppearanceSidebar onHide={() => setShowAppearance(false)} />}
+          </aside>
+        )}
       </div>
     </div>
   );

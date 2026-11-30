@@ -37,6 +37,17 @@ html.dark {
     font-family: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
   }
 
+  /* Wikipedia Text Size scaling */
+  html.text-size-small {
+    font-size: 14px;
+  }
+  html.text-size-standard {
+    font-size: 16px;
+  }
+  html.text-size-large {
+    font-size: 18px;
+  }
+
   /* Focus ring standards */
   *:focus-visible {
     outline: 2px solid var(--biro);
@@ -73,7 +84,8 @@ html.dark {
 }
 
 /* Marker highlight pass */
-mark, .highlight-marker {
+mark,
+.highlight-marker {
   background-color: var(--marker);
   color: var(--marker-text);
   box-decoration-break: clone;
@@ -90,9 +102,11 @@ mark, .highlight-marker {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--paper);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--rule);
   border-radius: 2px;
@@ -265,7 +279,10 @@ html.dark .prose-wiki tr:hover td {
   z-index: 2;
   position: absolute;
   content: "";
-  left: 0; right: 0; top: 0; bottom: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
   background: rgba(42, 77, 181, 0.08);
   pointer-events: none;
 }
