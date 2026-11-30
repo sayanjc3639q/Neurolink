@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Sparkles, Award, Calendar, PlusCircle } from 'lucide-react';
+import { BookOpen, Sparkles, Award, Calendar, PlusCircle, Archive, Trash2, RotateCcw, ExternalLink } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import {
   getUserPublications,
   getAllWriters,
   grantWriterAccess,
   revokeWriterAccess,
+  getAllTopicsAdmin,
+  toggleArchiveTopic,
+  deleteTopic,
 } from '../lib/topicsApi';
 import { Topic, WriterRecord } from '../lib/types';
 import { ContributionGraph } from '../components/ContributionGraph';
@@ -17,6 +20,9 @@ export default function Profile() {
   const [loadingPubs, setLoadingPubs] = useState(true);
 
   // Admin panel state
+  const [allTopics, setAllTopics] = useState<Topic[]>([]);
+  const [loadingAllTopics, setLoadingAllTopics] = useState(false);
+  const [topicFilter, setTopicFilter] = useState<'all' | 'blog' | 'archived'>('all');
   const [writers, setWriters] = useState<WriterRecord[]>([]);
   const [loadingWriters, setLoadingWriters] = useState(false);
   const [newUid, setNewUid] = useState('');
@@ -41,8 +47,40 @@ export default function Profile() {
         .then((list) => setWriters(list))
         .catch((err) => console.warn('Could not load writers:', err))
         .finally(() => setLoadingWriters(false));
+
+      setLoadingAllTopics(true);
+      getAllTopicsAdmin()
+        .then((list) => setAllTopics(list))
+        .catch((err) => console.warn('Could not load all topics:', err))
+        .finally(() => setLoadingAllTopics(false));
     }
   }, [isAdmin]);
+
+  const handleToggleArchive = async (slug: string, currentlyArchived: boolean) => {
+    try {
+      await toggleArchiveTopic(slug, !currentlyArchived);
+      setAllTopics((prev) =>
+        prev.map((t) => (t.slug === slug ? { ...t, isArchived: !currentlyArchived } : t))
+      );
+      setActionSuccess(`Topic "${slug}" ${!currentlyArchived ? 'archived' : 'unarchived'} successfully.`);
+    } catch (err: any) {
+      setActionError(err.message || 'Failed to update archive status.');
+    }
+  };
+
+  const handleDeleteTopicAdmin = async (slug: string, title: string) => {
+    if (!window.confirm(`Are you sure you want to permanently delete "${title}"? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await deleteTopic(slug);
+      setAllTopics((prev) => prev.filter((t) => t.slug !== slug));
+      setPublications((prev) => prev.filter((t) => t.slug !== slug));
+      setActionSuccess(`Topic "${title}" permanently deleted.`);
+    } catch (err: any) {
+      setActionError(err.message || 'Failed to delete topic.');
+    }
+  };
 
   const handleGrantAccess = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -354,7 +392,139 @@ export default function Profile() {
             </div>
           </form>
 
-          {/* Current Writers List */}
+          {/* Manage All Published Blogs & Topics (Admin control to Archive or Delete) */}
+          <div className="pt-4 border-t border-rule space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-serif font-semibold text-lg text-ink">
+                  Manage All Published Articles & Blogs ({allTopics.length})
+                </h3>
+                <p className="text-xs text-pencil">
+                  Admin control: browse all published topics across all writers. Archive or permanently delete content.
+                </p>
+              </div>
+
+              {/* Filters */}
+              <div className="flex items-center space-x-1.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setTopicFilter('all')}
+                  className={`px-2 py-1 rounded-xs border transition-colors ${
+                    topicFilter === 'all'
+                      ? 'bg-ink text-paper border-ink font-medium'
+                      : 'bg-paper text-pencil border-rule hover:text-ink'
+                  }`}
+                >
+                  All ({allTopics.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTopicFilter('blog')}
+                  className={`px-2 py-1 rounded-xs border transition-colors ${
+                    topicFilter === 'blog'
+                      ? 'bg-ink text-paper border-ink font-medium'
+                      : 'bg-paper text-pencil border-rule hover:text-ink'
+                  }`}
+                >
+                  Blogs ({allTopics.filter((t) => t.topicType === 'blog').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTopicFilter('archived')}
+                  className={`px-2 py-1 rounded-xs border transition-colors ${
+                    topicFilter === 'archived'
+                      ? 'bg-ink text-paper border-ink font-medium'
+                      : 'bg-paper text-pencil border-rule hover:text-ink'
+                  }`}
+                >
+                  Archived ({allTopics.filter((t) => t.isArchived).length})
+                </button>
+              </div>
+            </div>
+
+            {loadingAllTopics ? (
+              <div className="text-xs text-pencil animate-pulse py-4">Loading topics list...</div>
+            ) : allTopics.length === 0 ? (
+              <p className="text-xs text-pencil italic">No topics found in database.</p>
+            ) : (
+              <div className="border border-rule divide-y divide-rule bg-paper max-h-96 overflow-y-auto">
+                {allTopics
+                  .filter((t) => {
+                    if (topicFilter === 'blog') return t.topicType === 'blog';
+                    if (topicFilter === 'archived') return Boolean(t.isArchived);
+                    return true;
+                  })
+                  .map((t) => (
+                    <div
+                      key={t.slug}
+                      className="p-3 flex items-center justify-between text-xs hover:bg-margin/40 transition-colors"
+                    >
+                      <div className="space-y-0.5 max-w-[70%]">
+                        <div className="flex items-center space-x-2">
+                          <Link
+                            to={`/t/${t.slug}`}
+                            className="font-medium text-ink hover:text-biro flex items-center space-x-1"
+                          >
+                            <span>{t.title}</span>
+                            <ExternalLink className="w-3 h-3 text-pencil inline shrink-0" />
+                          </Link>
+                          {t.isArchived && (
+                            <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 bg-redline/10 text-redline border border-redline/30 rounded-xs">
+                              Archived
+                            </span>
+                          )}
+                          {t.topicType && (
+                            <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 bg-margin text-pencil border border-rule rounded-xs">
+                              {t.topicType}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] font-mono text-pencil flex items-center space-x-2">
+                          <span>/t/{t.slug}</span>
+                          {t.authorEmail && (
+                            <>
+                              <span>•</span>
+                              <span>By: {t.authorEmail}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Admin Actions */}
+                      <div className="flex items-center space-x-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleArchive(t.slug, Boolean(t.isArchived))}
+                          className="flex items-center space-x-1 px-2 py-1 text-xs border border-rule bg-margin hover:border-ink text-pencil hover:text-ink rounded-xs transition-colors"
+                          title={t.isArchived ? 'Restore to public list' : 'Archive topic'}
+                        >
+                          {t.isArchived ? (
+                            <>
+                              <RotateCcw className="w-3 h-3 text-biro" />
+                              <span>Restore</span>
+                            </>
+                          ) : (
+                            <>
+                              <Archive className="w-3 h-3 text-pencil" />
+                              <span>Archive</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTopicAdmin(t.slug, t.title)}
+                          className="flex items-center space-x-1 px-2 py-1 text-xs border border-redline/40 bg-margin hover:bg-redline/10 text-redline rounded-xs transition-colors"
+                          title="Permanently delete topic"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
           <div>
             <div className="text-xs font-semibold text-ink uppercase tracking-wider mb-2">
               Authorized Writers ({writers.length})

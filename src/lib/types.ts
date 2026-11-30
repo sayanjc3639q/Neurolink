@@ -19,6 +19,7 @@ export interface Topic {
   outgoingLinks: string[];   // slugs this topic links to (max ~200)
   tags: string[];            // lowercase
   topicType?: TopicType;     // 'note' (default), 'comparison', 'review', 'blog', or 'challenge'
+  isArchived?: boolean;      // If true, topic is hidden from public index and archived by admin
   ignorePrefixSorting?: boolean; // If false (default), skip leading non-alphanumeric chars for A-Z grouping
   authorUid?: string;        // UID of creator/author
   authorEmail?: string;      // Email of author

@@ -186,45 +186,13 @@ export function TopicEditor({
     }
   }, [editor, initialTopic]);
 
-  // Check for local draft on mount (silent restore for unsaved new topics without annoying prompt)
+  // Drafts disabled per user request: "dont save anything draft"
   useEffect(() => {
-    if (!editor) return;
-    // Don't pop up browser confirm dialogs on edit or new page
-    const draft = localStorage.getItem(localStorageKey);
-    if (draft && !initialTopic) {
-      try {
-        const parsed = JSON.parse(draft);
-        if (parsed.content) {
-          editor.commands.setContent(parsed.content);
-          if (parsed.summary) setSummary(parsed.summary);
-          if (parsed.tags) setTags(parsed.tags);
-          if (parsed.title) setTitle(parsed.title);
-        }
-      } catch {}
-    }
-  }, [editor, localStorageKey, initialTopic]);
-
-  // Autosave draft every 5 seconds
-  useEffect(() => {
-    if (!editor) return;
-    const interval = setInterval(() => {
-      if (saveStatus === 'unsaved') {
-        const currentContent = editor.getJSON();
-        const draftData = {
-          title,
-          summary,
-          tags,
-          content: currentContent,
-          updatedAt: Date.now(),
-        };
-        localStorage.setItem(localStorageKey, JSON.stringify(draftData));
-        setSaveStatus('draft');
-        setLastDraftTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      }
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [editor, saveStatus, title, summary, tags, localStorageKey]);
+    // Clear any legacy drafts from localStorage
+    try {
+      localStorage.removeItem(localStorageKey);
+    } catch {}
+  }, [localStorageKey]);
 
   // Warn on navigating away with unsaved changes
   useEffect(() => {
@@ -254,6 +222,20 @@ export function TopicEditor({
   const removeTag = (tToRemove: string) => {
     setTags(tags.filter((t) => t !== tToRemove));
     setSaveStatus('unsaved');
+  };
+
+  const handleClearAll = () => {
+    if (window.confirm('Are you sure you want to clear all editor fields? All unsaved title, summary, tags, and content will be erased.')) {
+      setTitle('');
+      if (!isEditing) setSlug('');
+      setSummary('');
+      setTags([]);
+      setTagInput('');
+      if (editor) {
+        editor.commands.clearContent();
+      }
+      setSaveStatus('unsaved');
+    }
   };
 
   const handleManualSave = async () => {
@@ -717,6 +699,14 @@ export function TopicEditor({
             className="bg-ink text-paper text-sm font-sans font-medium px-4 py-2 hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             {isSaving ? 'Saving topic...' : 'Save topic'}
+          </button>
+          <button
+            type="button"
+            onClick={handleClearAll}
+            className="text-sm font-sans text-pencil hover:text-redline border border-rule hover:border-redline px-3 py-1.5 transition-colors"
+            title="Clear title, summary, tags, and editor body"
+          >
+            Clear all
           </button>
           <button
             type="button"

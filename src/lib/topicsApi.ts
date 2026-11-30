@@ -4,6 +4,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  updateDoc,
   deleteDoc,
   query,
   where,
@@ -130,6 +131,21 @@ export async function getUserPublications(userUid: string, userEmail?: string | 
       return false;
     });
 }
+
+export async function getAllTopicsAdmin(): Promise<Topic[]> {
+  const colRef = collection(db, TOPICS_COLLECTION);
+  const snap = await getDocs(colRef);
+  return snap.docs.map((d) => d.data() as Topic);
+}
+
+export async function toggleArchiveTopic(slug: string, isArchived: boolean): Promise<void> {
+  const topicRef = doc(db, TOPICS_COLLECTION, slug);
+  await updateDoc(topicRef, {
+    isArchived,
+    updatedAt: serverTimestamp(),
+  });
+}
+
 
 export async function getAllWriters(): Promise<WriterRecord[]> {
   const colRef = collection(db, 'writers');
