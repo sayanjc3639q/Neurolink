@@ -71,8 +71,8 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
     <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
       <ReadingProgressBar />
 
-      {/* 1. Wikipedia Top Header Bar (Vector 2022) */}
-      <header className="border-b border-rule bg-paper px-4 lg:px-6 py-2.5 sticky top-0 z-40 flex items-center justify-between text-xs">
+      {/* 1. Wikipedia Top Header Bar (Vector 2022) - Fixed 52px height */}
+      <header className="h-[52px] border-b border-rule bg-paper px-4 lg:px-6 sticky top-0 z-40 flex items-center justify-between text-xs">
         {/* Left Section: Menu Toggle + Wikipedia Logo & Wordmark */}
         <div className="flex items-center space-x-3 sm:space-x-4">
           <button
@@ -279,7 +279,7 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
       {/* 2. Main Wikipedia 3-Column Grid */}
       <div className="flex-1 flex w-full mx-auto justify-between">
         {/* Left Wikipedia Navigation Sidebar */}
-        <aside className="hidden md:flex flex-col w-[210px] shrink-0 border-r border-rule bg-paper min-h-[calc(100vh-48px)] p-4 sticky top-[48px] h-[calc(100vh-48px)] overflow-y-auto text-xs">
+        <aside className="hidden md:flex flex-col w-[210px] shrink-0 border-r border-rule bg-paper min-h-[calc(100vh-52px)] p-4 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto text-xs">
           <div className="text-[10px] font-mono uppercase tracking-wider text-pencil mb-2">
             Navigation
           </div>
@@ -399,7 +399,7 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
 
         {/* Right Margin: Table of Contents & Backlinks (when available) */}
         {rightMargin ? (
-          <aside className="hidden lg:block w-[240px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-48px)] p-4 sticky top-[48px] h-[calc(100vh-48px)] overflow-y-auto">
+          <aside className="hidden lg:block w-[240px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-52px)] p-4 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto">
             {rightMargin}
           </aside>
         ) : null}

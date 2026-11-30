@@ -689,7 +689,7 @@ export function TopicEditor({
         </div>
       </div>
 
-      {/* Toolbar with Diagram Support - Sticky below header */}
+      {/* Toolbar with Diagram Support - Sticky directly under 52px navbar */}
       <div className="sticky top-[52px] z-30 mb-4 bg-paper py-2 -mx-2 px-2 border-b border-rule shadow-xs">
         <Toolbar
           editor={editor}
