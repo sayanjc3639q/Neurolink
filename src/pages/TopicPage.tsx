@@ -8,6 +8,7 @@ import { TableOfContents } from '../components/TableOfContents';
 import { BacklinksPanel } from '../components/BacklinksPanel';
 import { TagChips } from '../components/TagChips';
 import { useTrailManager } from '../components/Trail';
+import { ReadMoreSection } from '../components/ReadMoreSection';
 
 export default function TopicPage({ setRightMargin }: { setRightMargin: (node: React.ReactNode) => void }) {
   const { slug } = useParams<{ slug: string }>();
@@ -218,6 +219,13 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
         onLinkFollow={(linkSlug, linkTitle) => {
           recordStep(linkSlug, linkTitle);
         }}
+      />
+
+      {/* Intelligent Read Next / Related Topics based on tags and interlinking */}
+      <ReadMoreSection
+        currentSlug={topic.slug}
+        tags={topic.tags || []}
+        outgoingLinks={topic.outgoingLinks || []}
       />
     </div>
   );

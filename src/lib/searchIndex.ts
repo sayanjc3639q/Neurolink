@@ -148,3 +148,61 @@ export async function removeLocalIndexDoc(slug: string) {
 export function getAllIndexedTopics(): Array<{ slug: string; title: string }> {
   return currentCachedDocs.map((d) => ({ slug: d.slug, title: d.title }));
 }
+
+/**
+ * Returns full search index docs (cached)
+ */
+export function getAllIndexedDocs(): SearchIndexDoc[] {
+  return currentCachedDocs;
+}
+
+/**
+ * Intelligently recommends related topics based on shared tags, outgoing links, and text relevance.
+ */
+export function getRecommendedTopics(
+  currentSlug: string,
+  tags: string[] = [],
+  outgoingLinks: string[] = [],
+  limit = 4
+): SearchIndexDoc[] {
+  if (currentCachedDocs.length <= 1) return [];
+
+  const candidates = currentCachedDocs.filter((d) => d.slug !== currentSlug);
+  const normalizedCurrentTags = new Set(tags.map((t) => t.toLowerCase().trim()));
+  const outgoingSet = new Set(outgoingLinks);
+
+  // Score each candidate
+  const scored = candidates.map((doc) => {
+    let score = 0;
+
+    // 1. Tag overlap (high relevance)
+    if (doc.tags && doc.tags.length > 0) {
+      doc.tags.forEach((tag) => {
+        if (normalizedCurrentTags.has(tag.toLowerCase().trim())) {
+          score += 3;
+        }
+      });
+    }
+
+    // 2. Direct outgoing link from current topic
+    if (outgoingSet.has(doc.slug)) {
+      score += 2;
+    }
+
+    // 3. Fallback title/summary keyword matches
+    const docText = `${doc.title} ${doc.summary || ''}`.toLowerCase();
+    normalizedCurrentTags.forEach((tag) => {
+      if (tag.length > 2 && docText.includes(tag)) {
+        score += 1;
+      }
+    });
+
+    return { doc, score };
+  });
+
+  // Sort by score descending, then fallback to title
+  scored.sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title));
+
+  return scored.slice(0, limit).map((s) => s.doc);
+}
+
