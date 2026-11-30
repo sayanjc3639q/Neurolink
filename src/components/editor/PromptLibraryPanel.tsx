@@ -67,7 +67,9 @@ Before generating, THINK FIRST:
 - Keep terminology consistent; the table, diagram, code and prose must agree with each other.
 - Every paragraph must add information. No repetition, padding or vague praise.
 - Prefer short paragraphs and tight sentences; use bullets only for genuinely list-like content.
-- Further reading lists titles and authors (or RFC and documentation names) only. Never invent URLs, page numbers or citations.
+- MANDATORY CLOSING SECTIONS (Order matters): Every article MUST conclude with a "## Related Topics" section placed immediately before "## Further Reading".
+  * "## Related Topics": A bulleted list of 5 to 8 closely adjacent concepts, alternatives, or prerequisites, each formatted as a [[Topic Title]] wiki-link with a brief one-line context of how it connects.
+  * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C), and authoritative documentation (titles and authors only; no invented URLs).
 - No emojis and no exclamation marks anywhere.
 
 ==== PART D: OUTPUT FORMAT ====
@@ -85,7 +87,7 @@ TAGS:
 BODY:
 <full Markdown body>
 
-Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 15+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; no emojis or exclamation marks; no invented facts. Do not print this check.`;
+Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 15+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; "## Related Topics" is explicitly included immediately above "## Further Reading"; no emojis or exclamation marks; no invented facts. Do not print this check.`;
 
   const handleCopy = async () => {
     try {
