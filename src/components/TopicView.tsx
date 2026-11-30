@@ -21,7 +21,32 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
     return <p className="text-pencil italic">No content available for this topic.</p>;
   }
 
-  const renderNode = (node: any, idx: number): React.ReactNode => {
+  function extractPlainText(node: any): string {
+    if (node.text) return node.text;
+    if (!node.content) return '';
+    return node.content.map(extractPlainText).join('');
+  }
+
+  function cleanCitationForSearch(raw: string): string {
+    // If title is in quotes or italics, prefer the quoted portion
+    const quotedMatch = raw.match(/["“]([^"”]+)["”]/);
+    if (quotedMatch && quotedMatch[1]) {
+      return quotedMatch[1].trim();
+    }
+    // If it has " by Author", strip the author part for a cleaner title search
+    const byMatch = raw.match(/^(.+?)\s+by\s+[A-Z]/i);
+    if (byMatch && byMatch[1] && byMatch[1].length > 5) {
+      return byMatch[1].replace(/^[•\-\*]\s*/, '').trim();
+    }
+    // Otherwise clean bullet prefixes, trailing periods or years
+    return raw
+      .replace(/^[•\-\*]\s*/, '')
+      .replace(/\s*\(\d{4}\)\.?$/, '')
+      .replace(/\.$/, '')
+      .trim();
+  }
+
+  const renderNode = (node: any, idx: number, isUnderFurtherReading = false): React.ReactNode => {
     if (!node) return null;
 
     // Custom wikiLink node
@@ -39,13 +64,9 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
     // Text with marks or raw [[Title]] bracketed syntax
     if (node.type === 'text') {
       let textContent = node.text || '';
-
-      // Check if text has marks
       const hasMarks = node.marks && node.marks.length > 0;
 
-      // Parse raw <mark>text</mark> and raw [[Topic Name]] patterns typed as plain text
       const parseInlineDecorations = (text: string): React.ReactNode => {
-        // Combined regex for <mark>...</mark> and [[...]]
         const regex = /(?:<mark>(.*?)<\/mark>)|(?:\[\[(.*?)\]\])/gi;
         if (!regex.test(text)) {
           return text;
@@ -58,45 +79,35 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         regex.lastIndex = 0;
         while ((match = regex.exec(text)) !== null) {
           const preText = text.substring(lastIndex, match.index);
-          if (preText) {
-            elements.push(preText);
-          }
+          if (preText) elements.push(preText);
 
           if (match[1] !== undefined) {
-            // It was a <mark>...</mark> match
             elements.push(
               <mark key={`mark-${match.index}`} className="highlight-marker">
                 {match[1]}
               </mark>
             );
           } else if (match[2] !== undefined) {
-            // It was a [[...]] match
-            const matchedText = match[2].trim();
-            if (matchedText) {
-              const targetSlug = matchedText
-                .toLowerCase()
-                .replace(/[^\w\s-]/g, '')
-                .replace(/\s+/g, '-');
-
-              elements.push(
-                <WikiLink
-                  key={`wiki-${match.index}`}
-                  slug={targetSlug}
-                  label={matchedText}
-                  onLinkFollow={onLinkFollow}
-                />
-              );
-            }
+            const targetTitle = match[2].trim();
+            const targetSlug = targetTitle
+              .toLowerCase()
+              .replace(/[^\w\s-]/g, '')
+              .replace(/\s+/g, '-');
+            elements.push(
+              <WikiLink
+                key={`wiki-${match.index}`}
+                slug={targetSlug}
+                label={targetTitle}
+                onLinkFollow={onLinkFollow}
+              />
+            );
           }
 
-          lastIndex = regex.lastIndex;
+          lastIndex = match.index + match[0].length;
         }
 
-        const remainingText = text.substring(lastIndex);
-        if (remainingText) {
-          elements.push(remainingText);
-        }
-
+        const postText = text.substring(lastIndex);
+        if (postText) elements.push(postText);
         return <>{elements}</>;
       };
 
@@ -138,35 +149,28 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
     }
 
     // Blocks
-    const children = node.content?.map((child: any, i: number) => renderNode(child, i));
+    const children = node.content?.map((child: any, i: number) =>
+      renderNode(child, i, isUnderFurtherReading)
+    );
 
     switch (node.type) {
       case 'paragraph': {
         const plainText = extractPlainText(node);
         const hasExistingExternalLink = plainText.includes('http://') || plainText.includes('https://');
 
-        // If a standalone paragraph has citation indicators (e.g. pasted without bullets), add the action chips
-        const isAcademicCitation =
+        // If inside Further Reading or looks like a citation
+        const isCitation =
           !hasExistingExternalLink &&
-          plainText.length > 15 &&
-          (/\b(18|19|20)\d{2}\b/.test(plainText) ||
-            /et al\./i.test(plainText) ||
-            /\b(RFC|IEEE|W3C|ACM|arXiv)\b/i.test(plainText) ||
-            /["“][^"”]+["”]/.test(plainText));
+          (isUnderFurtherReading ||
+            (plainText.length > 12 &&
+              (/\b(18|19|20)\d{2}\b/.test(plainText) ||
+                /et al\./i.test(plainText) ||
+                /\b(RFC|IEEE|W3C|ACM|arXiv)\b/i.test(plainText) ||
+                /["“][^"”]+["”]/.test(plainText))));
 
-        if (isAcademicCitation) {
-          let searchQuery = plainText;
-          const quotedMatch = plainText.match(/["“]([^"”]+)["”]/);
-          if (quotedMatch && quotedMatch[1]) {
-            searchQuery = quotedMatch[1];
-          } else {
-            searchQuery = plainText
-              .replace(/^[•\-\*]\s*/, '')
-              .replace(/\s*\(\d{4}\)\.?$/, '')
-              .replace(/\.$/, '');
-          }
-
-          const encodedQuery = encodeURIComponent(searchQuery.trim());
+        if (isCitation && plainText.trim().length > 3) {
+          const cleanQuery = cleanCitationForSearch(plainText);
+          const encodedQuery = encodeURIComponent(cleanQuery);
           const scholarUrl = `https://scholar.google.com/scholar?q=${encodedQuery}`;
           const pdfSearchUrl = `https://www.google.com/search?q=${encodedQuery}+filetype:pdf`;
 
@@ -180,7 +184,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-margin hover:bg-paper text-pencil hover:text-redline border border-rule hover:border-redline/60 rounded-xs transition-colors"
-                    title={`Search for direct PDF: "${searchQuery}"`}
+                    title={`Search for direct PDF: "${cleanQuery}"`}
                   >
                     <FileText className="w-3 h-3 text-redline" />
                     <span>PDF</span>
@@ -191,7 +195,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-margin hover:bg-paper text-pencil hover:text-biro border border-rule hover:border-biro/60 rounded-xs transition-colors"
-                    title={`Search on Google Scholar: "${searchQuery}"`}
+                    title={`Search on Google Scholar: "${cleanQuery}"`}
                   >
                     <GraduationCap className="w-3 h-3 text-biro" />
                     <span>Scholar</span>
@@ -234,31 +238,19 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         const plainText = extractPlainText(node);
         const hasExistingExternalLink = plainText.includes('http://') || plainText.includes('https://');
 
-        // Check if item looks like a citation/paper/book/RFC/article
-        // Be very generous: matches any line with a 4-digit year, quotes, "RFC", "IEEE", "W3C", "ACM", "et al", or under Further Reading
-        const isAcademicCitation =
+        // MUST INCLUDE: Any bullet point under Further Reading, OR matching citation patterns anywhere
+        const shouldAddActions =
           !hasExistingExternalLink &&
-          (/\b(18|19|20)\d{2}\b/.test(plainText) ||
+          (isUnderFurtherReading ||
+            /\b(18|19|20)\d{2}\b/.test(plainText) ||
             /et al\./i.test(plainText) ||
-            /\b(RFC|IEEE|W3C|ACM|arXiv|ISO)\b/i.test(plainText) ||
-            /["“][^"”]+["”]/.test(plainText) ||
-            /\([A-Z][a-z]+(?:,\s*\d{4})?\)/.test(plainText));
+            /\b(RFC|IEEE|W3C|ACM|arXiv|ISO|WHATWG)\b/i.test(plainText) ||
+            /\bby\s+[A-Z]/i.test(plainText) ||
+            /["“][^"”]+["”]/.test(plainText));
 
-        if (isAcademicCitation && plainText.trim().length > 4) {
-          // Extract title if quoted, or strip author names for a clean search query
-          let searchQuery = plainText;
-          const quotedMatch = plainText.match(/["“]([^"”]+)["”]/);
-          if (quotedMatch && quotedMatch[1]) {
-            searchQuery = quotedMatch[1];
-          } else {
-            // Clean out bullet prefixes and trailing periods/years
-            searchQuery = plainText
-              .replace(/^[•\-\*]\s*/, '')
-              .replace(/\s*\(\d{4}\)\.?$/, '')
-              .replace(/\.$/, '');
-          }
-
-          const encodedQuery = encodeURIComponent(searchQuery.trim());
+        if (shouldAddActions && plainText.trim().length > 3) {
+          const cleanQuery = cleanCitationForSearch(plainText);
+          const encodedQuery = encodeURIComponent(cleanQuery);
           const scholarUrl = `https://scholar.google.com/scholar?q=${encodedQuery}`;
           const pdfSearchUrl = `https://www.google.com/search?q=${encodedQuery}+filetype:pdf`;
 
@@ -272,7 +264,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-margin hover:bg-paper text-pencil hover:text-redline border border-rule hover:border-redline/60 rounded-xs transition-colors"
-                    title={`Search for direct PDF: "${searchQuery}"`}
+                    title={`Search for direct PDF: "${cleanQuery}"`}
                   >
                     <FileText className="w-3 h-3 text-redline" />
                     <span>PDF</span>
@@ -283,7 +275,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-margin hover:bg-paper text-pencil hover:text-biro border border-rule hover:border-biro/60 rounded-xs transition-colors"
-                    title={`Search on Google Scholar: "${searchQuery}"`}
+                    title={`Search on Google Scholar: "${cleanQuery}"`}
                   >
                     <GraduationCap className="w-3 h-3 text-biro" />
                     <span>Scholar</span>
@@ -367,15 +359,21 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
     }
   };
 
-  function extractPlainText(node: any): string {
-    if (node.text) return node.text;
-    if (!node.content) return '';
-    return node.content.map(extractPlainText).join('');
-  }
+  // Iterate through top-level content and track section boundaries
+  let isUnderFurtherReading = false;
 
   return (
     <article className="prose-wiki">
-      {doc.content.map((child: any, i: number) => renderNode(child, i))}
+      {doc.content.map((child: any, i: number) => {
+        if (child.type === 'heading' && (child.attrs?.level === 2 || !child.attrs?.level)) {
+          const headingText = extractPlainText(child).toLowerCase();
+          isUnderFurtherReading =
+            headingText.includes('further reading') ||
+            headingText.includes('references') ||
+            headingText.includes('bibliography');
+        }
+        return renderNode(child, i, isUnderFurtherReading);
+      })}
     </article>
   );
 }
