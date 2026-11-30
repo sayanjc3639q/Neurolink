@@ -14,6 +14,7 @@ export function PromptLibraryPanel({
   onApplyPromptToAi,
 }: PromptLibraryPanelProps) {
   const [selectedType, setSelectedType] = useState<TopicType>(topicType || 'note');
+  const [promptScope, setPromptScope] = useState<'main' | 'sub'>('main');
   const [customTopic, setCustomTopic] = useState<string>(currentTitle || '');
   const [copied, setCopied] = useState(false);
 
@@ -28,10 +29,13 @@ export function PromptLibraryPanel({
     challenge: 'Real-world production engineering challenge (high scale, latency limits, failovers, and cascading outage post-mortems).',
   };
 
-  const generatedPrompt = `You are an expert technical writer and computer science educator. Write an exhaustive, accurate, textbook-quality study-note topic for a Wikipedia-style technical wiki called “Neurolink”.
+  const generatedPrompt = promptScope === 'main'
+    ? `You are an expert technical writer and computer science educator. Write an exhaustive, accurate, textbook-quality study-note topic for a Wikipedia-style technical wiki called “Neurolink”.
 
+SCOPE LEVEL: MAIN TOPIC (EXHAUSTIVE & MACRO-SYSTEM OVERVIEW)
+Target: Comprehensive high-level subject (e.g. Git, Relational Databases, TCP/IP, Distributed Consensus).
 CORE MISSION: ABSOLUTE EXHAUSTIVE COMPLETENESS & BREADTH.
-A reader finishing this article MUST NOT need any other reference or website to understand this topic. It must cover what was asked, edge cases, underlying mechanics, and critically, SURFACING NEW AND OVERLOOKED TOPICS that normal articles and tutorials routinely miss (e.g. historical dead ends, subtle hardware/cache interactions, obscure failure modes, modern RFC evolutions, and cutting-edge adjacent techniques).
+A reader finishing this article MUST NOT need any other reference or website to understand this subject. It must cover foundational architecture, mental models, macro topology, edge cases, and critically, SURFACING NEW AND OVERLOOKED TOPICS that normal articles routinely miss (e.g. historical dead ends, subtle hardware/cache interactions, obscure failure modes, modern RFC evolutions, and cutting-edge adjacent techniques).
 
 TOPIC TO WRITE: ${topicName}
 CONTENT TYPE: ${selectedType.toUpperCase()} (${typeGuidanceMap[selectedType] || typeGuidanceMap.note})
@@ -92,7 +96,51 @@ TAGS:
 BODY:
 <full Markdown body>
 
-Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 20+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; non-obvious/frequently missed concepts included; "## Related Topics" is explicitly included immediately above "## Further Reading"; no emojis or exclamation marks; no invented facts. Do not print this check.`;
+Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 20+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; non-obvious/frequently missed concepts included; "## Related Topics" is explicitly included immediately above "## Further Reading"; no emojis or exclamation marks; no invented facts. Do not print this check.`
+    : `You are an expert technical writer and computer science educator. Write a focused, precise, textbook-quality sub-topic study note for a Wikipedia-style technical wiki called “Neurolink”.
+
+SCOPE LEVEL: SUB-TOPIC / COMPONENT CONCEPT (FOCUSED, COMPACT & MODULAR)
+Target: A specific component, internal primitive, algorithm step, or sub-entity of a broader system (e.g. "Git Blob", "TCP SYN Flood", "Raft Heartbeat", "B-Tree Node Split").
+CORE MISSION: PRECISION, DEPTH WITHOUT EXCESS BLOAT.
+Do NOT bloat this article with general introduction about the parent technology (the reader already knows or can click the parent wiki-link). Focus 100% on: exactly what THIS specific sub-topic is, its internal binary or logical layout, how it operates in isolation, how it interacts with sibling primitives, and common subtle edge cases. Keep it tight (3 to 5 focused H2 sections).
+
+TOPIC TO WRITE: ${topicName}
+CONTENT TYPE: ${selectedType.toUpperCase()} (FOCUSED SUB-TOPIC)
+
+==== PART A: STRICT FORMAT SPECIFICATION (do not deviate) ====
+1. TITLE: concise, specific sub-concept name.
+2. SUMMARY (max 240 characters): Exact 1-2 sentence definition explaining what this primitive does and its role inside the parent architecture.
+3. TAGS: 2 to 4 specific lowercase tags (e.g. git, internals, storage).
+4. BODY CONTENT (Markdown formatted for rich-text paste):
+   - Use H2 (## Section Name) for 3 to 5 precise sections:
+     * Overview & Mental Model (formal definition + role within parent system).
+     * Internal Structure & Representation (concrete byte format, header flags, data schema, or state machine).
+     * Lifecycle & Operations (how it is created, mutated, inspected, or garbage-collected).
+     * Nuances, Invariants & Edge Cases (performance quirks, corruption risks, and non-obvious behaviors).
+     * ## Related Topics (mandatory: 4-6 sister components, parent system, and related primitives with [[Topic Title]] wiki-links).
+     * ## Further Reading (RFC/specification section or source file reference).
+   - INTERLINKING: link to the parent system (e.g. [[Git]]) and sibling sub-topics (e.g. [[Git Tree]], [[Git Commit]]) with [[Topic Title]] syntax. Aim for 8-12 accurate wiki-links.
+   - MERMAID DIAGRAM: include one focused diagram (memory layout, state transition, or relationship with parent/sibling nodes).
+   - CODE SNIPPET / INSPECTION EXAMPLE: runnable code or low-level inspection command (e.g. git cat-file -p, hexdump, struct definition).
+   - HIGHLIGHTS: use <mark>invariant rule</mark> for crucial guarantees.
+   - TONE: Crisp, precise technical reference. Zero fluff.
+
+==== PART B: OUTPUT FORMAT ====
+Output exactly in this order, with these labels, and nothing before or after (no greetings, no commentary):
+
+TITLE:
+<title>
+
+SUMMARY:
+<summary, max 240 characters>
+
+TAGS:
+<tag1, tag2, ...>
+
+BODY:
+<full Markdown body>
+
+Before answering, silently verify: summary under 240 chars; 3-5 focused H2 headings; parent and sister concepts wiki-linked; 1 focused mermaid diagram; 1 concrete code or inspection block; "## Related Topics" present; zero introductory fluff or repetition of parent basics. Do not print this check.`;
 
   const handleCopy = async () => {
     try {
@@ -114,6 +162,56 @@ Before answering, silently verify: summary is 280 characters or fewer; 2-5 lower
         <p className="text-[11px] text-pencil mt-1 leading-normal">
           Generate an exhaustive, textbook-calibrated prompt with adaptive headings for any LLM (ChatGPT, Claude, Gemini, DeepSeek).
         </p>
+      </div>
+
+      {/* Topic Scope Selector: Main Topic vs Sub-Topic */}
+      <div>
+        <label className="block text-[11px] font-semibold text-ink uppercase tracking-wider mb-1.5">
+          Topic Depth Scope
+        </label>
+        <div className="grid grid-cols-2 gap-1.5 p-1 bg-margin border border-rule rounded-xs">
+          <label
+            className={`flex items-start space-x-2 p-1.5 rounded-xs cursor-pointer transition-colors ${
+              promptScope === 'main'
+                ? 'bg-paper text-ink shadow-2xs font-medium'
+                : 'text-pencil hover:text-ink'
+            }`}
+          >
+            <input
+              type="radio"
+              name="promptScope"
+              value="main"
+              checked={promptScope === 'main'}
+              onChange={() => setPromptScope('main')}
+              className="mt-0.5 accent-ink cursor-pointer"
+            />
+            <div className="flex flex-col leading-tight">
+              <span className="text-[11px] font-semibold text-ink">Main Topic</span>
+              <span className="text-[10px] text-pencil">Exhaustive macro guide (e.g. Git, TCP)</span>
+            </div>
+          </label>
+
+          <label
+            className={`flex items-start space-x-2 p-1.5 rounded-xs cursor-pointer transition-colors ${
+              promptScope === 'sub'
+                ? 'bg-paper text-ink shadow-2xs font-medium'
+                : 'text-pencil hover:text-ink'
+            }`}
+          >
+            <input
+              type="radio"
+              name="promptScope"
+              value="sub"
+              checked={promptScope === 'sub'}
+              onChange={() => setPromptScope('sub')}
+              className="mt-0.5 accent-ink cursor-pointer"
+            />
+            <div className="flex flex-col leading-tight">
+              <span className="text-[11px] font-semibold text-ink">Sub-Topic</span>
+              <span className="text-[10px] text-pencil">Compact primitive (e.g. Blob, SYN flag)</span>
+            </div>
+          </label>
+        </div>
       </div>
 
       {/* Topic Input */}
