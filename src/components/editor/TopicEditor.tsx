@@ -689,8 +689,8 @@ export function TopicEditor({
         </div>
       </div>
 
-      {/* Toolbar with Diagram Support - Sticky to viewport */}
-      <div className="sticky top-0 z-30 mb-4 bg-paper py-2 -mx-2 px-2 border-b border-rule shadow-sm">
+      {/* Toolbar with Diagram Support - Sticky below header (header is 48px high) */}
+      <div className="sticky top-[48px] z-30 mb-4 bg-paper py-2 -mx-2 px-2 border-b border-rule shadow-xs">
         <Toolbar
           editor={editor}
           onOpenWikiPicker={() => setShowWikiModal(true)}
