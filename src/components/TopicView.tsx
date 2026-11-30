@@ -2,6 +2,7 @@ import React from 'react';
 import { WikiLink } from './WikiLink';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
+import { FileText, ExternalLink, GraduationCap } from 'lucide-react';
 
 interface TopicViewProps {
   contentJson: string;
@@ -167,8 +168,68 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         return <ul key={idx}>{children}</ul>;
       case 'orderedList':
         return <ol key={idx}>{children}</ol>;
-      case 'listItem':
+      case 'listItem': {
+        const plainText = extractPlainText(node);
+        const hasExistingExternalLink = plainText.includes('http://') || plainText.includes('https://');
+
+        // Check if item looks like a citation/paper/RFC: contains year (19xx/20xx) or quotes or "RFC" or "et al."
+        const isAcademicCitation =
+          !hasExistingExternalLink &&
+          (/\b(19\d{2}|20\d{2})\b/.test(plainText) ||
+            /et al\./i.test(plainText) ||
+            /\bRFC\s*\d+\b/i.test(plainText) ||
+            /["“][^"”]+["”]/.test(plainText));
+
+        if (isAcademicCitation) {
+          // Extract title if quoted, or strip author names for a clean search query
+          let searchQuery = plainText;
+          const quotedMatch = plainText.match(/["“]([^"”]+)["”]/);
+          if (quotedMatch && quotedMatch[1]) {
+            searchQuery = quotedMatch[1];
+          } else {
+            // Clean out bullet prefixes and trailing periods
+            searchQuery = plainText.replace(/^[•\-\*]\s*/, '').replace(/\.$/, '');
+          }
+
+          const encodedQuery = encodeURIComponent(searchQuery.trim());
+          const scholarUrl = `https://scholar.google.com/scholar?q=${encodedQuery}`;
+          const pdfSearchUrl = `https://www.google.com/search?q=${encodedQuery}+filetype:pdf`;
+
+          return (
+            <li key={idx} className="my-1.5 leading-relaxed">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span>{children}</span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-sans select-none print:hidden shrink-0">
+                  <a
+                    href={pdfSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-margin hover:bg-paper text-pencil hover:text-redline border border-rule hover:border-redline/60 rounded-xs transition-colors"
+                    title={`Search for direct PDF: "${searchQuery}"`}
+                  >
+                    <FileText className="w-3 h-3 text-redline" />
+                    <span>PDF</span>
+                    <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                  </a>
+                  <a
+                    href={scholarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-margin hover:bg-paper text-pencil hover:text-biro border border-rule hover:border-biro/60 rounded-xs transition-colors"
+                    title={`Search on Google Scholar: "${searchQuery}"`}
+                  >
+                    <GraduationCap className="w-3 h-3 text-biro" />
+                    <span>Scholar</span>
+                    <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                  </a>
+                </span>
+              </div>
+            </li>
+          );
+        }
+
         return <li key={idx}>{children}</li>;
+      }
       case 'blockquote':
         return <blockquote key={idx}>{children}</blockquote>;
       case 'codeBlock': {

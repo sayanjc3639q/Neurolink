@@ -78,7 +78,7 @@ Before generating, THINK FIRST:
 - Prefer short paragraphs and tight sentences; use bullets only for genuinely list-like content.
 - MANDATORY CLOSING SECTIONS (Order matters): Every article MUST conclude with a "## Related Topics" section placed immediately before "## Further Reading".
   * "## Related Topics": A rich bulleted list of 6 to 10 adjacent concepts, sister technologies, prerequisites, and non-obvious related ideas that ordinary articles miss, each formatted as a [[Topic Title]] wiki-link with a brief one-line explanation of its conceptual bridge.
-  * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C/IEEE), and authoritative documentation (titles and authors only; no invented URLs).
+  * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C/IEEE), and authoritative documentation. When referencing a paper or specification, include its title in quotes and author (e.g. Vaswani et al., "Attention Is All You Need" (2017) or Fielding, "RFC 7230: HTTP/1.1"). You may also include a direct URL if known (e.g. to arXiv, RFC Editor, or official docs).
 - No emojis and no exclamation marks anywhere.
 
 ==== PART D: OUTPUT FORMAT ====
