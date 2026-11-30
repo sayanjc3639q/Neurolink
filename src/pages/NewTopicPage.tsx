@@ -4,7 +4,11 @@ import { TopicEditor } from '../components/editor/TopicEditor';
 import { saveTopic } from '../lib/topicsApi';
 import { useAuth } from '../hooks/useAuth';
 
-export default function NewTopicPage() {
+interface NewTopicPageProps {
+  setRightMargin?: (content: React.ReactNode) => void;
+}
+
+export default function NewTopicPage({ setRightMargin }: NewTopicPageProps = {}) {
   const [searchParams] = useSearchParams();
   const prefilledTitle = searchParams.get('title') || '';
   const navigate = useNavigate();
@@ -47,6 +51,7 @@ export default function NewTopicPage() {
       onSave={handleSave}
       onDiscard={() => navigate(-1)}
       isSaving={isSaving}
+      setRightMargin={setRightMargin}
     />
   );
 }

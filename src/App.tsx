@@ -68,7 +68,7 @@ export default function App() {
             path="/new"
             element={
               <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
-                <NewTopicPage />
+                <NewTopicPage setRightMargin={setRightMargin} />
               </Suspense>
             }
           />
@@ -76,7 +76,7 @@ export default function App() {
             path="/t/:slug/edit"
             element={
               <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
-                <EditTopicPage />
+                <EditTopicPage setRightMargin={setRightMargin} />
               </Suspense>
             }
           />

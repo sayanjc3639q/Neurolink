@@ -5,9 +5,18 @@ interface ToolbarProps {
   onOpenWikiPicker?: () => void;
   onInsertMermaid?: () => void;
   onInsertImage?: () => void;
+  onSave?: () => void;
+  isSaving?: boolean;
 }
 
-export function Toolbar({ editor, onOpenWikiPicker, onInsertMermaid, onInsertImage }: ToolbarProps) {
+export function Toolbar({
+  editor,
+  onOpenWikiPicker,
+  onInsertMermaid,
+  onInsertImage,
+  onSave,
+  isSaving,
+}: ToolbarProps) {
   if (!editor) return null;
 
   const activeStyle = 'bg-ink text-paper ring-1 ring-ink font-bold';
@@ -266,6 +275,22 @@ export function Toolbar({ editor, onOpenWikiPicker, onInsertMermaid, onInsertIma
       >
         Redo
       </button>
+
+      {/* Floating/Sticky Quick Save Button */}
+      {onSave && (
+        <>
+          <div className="w-[1px] h-4 bg-rule mx-1" />
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={isSaving}
+            className="ml-auto px-3 py-1 bg-ink text-paper font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center gap-1 shadow-xs"
+            title="Save topic without scrolling (Ctrl+S)"
+          >
+            <span>{isSaving ? 'Saving...' : 'Save'}</span>
+          </button>
+        </>
+      )}
     </div>
   );
 }

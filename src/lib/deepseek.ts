@@ -24,7 +24,13 @@ CRITICAL FORMAT RULES:
    - "topicType": "${type}"
    - "contentHtml": (string) The full HTML content body.
 
-2. INSIDE "contentHtml":
+2. ADAPTIVE STRUCTURAL THINKING (DO NOT USE A STATIC REPETITIVE TEMPLATE):
+   - Do NOT blindly repeat a generic list of H2 headings like "Overview, History, Advantages, Drawbacks".
+   - THINK FIRST: What are the unique domain-specific dimensions of "${promptOrConcept}"?
+   - Select 6 to 9 custom <h2> headings that directly fit this topic (e.g. for protocols: Packet Anatomy, Handshake Mechanics, State Transition Machine, Wire Overhead; for data structures: Memory Layout, Mutation Invariants, Cache Locality, Compaction; for system challenges: Operational Scale & SLAs, Component Topology, Hotspot Mitigations, Failure Domains).
+   - Use <h3> for deeper subsections.
+
+3. INSIDE "contentHtml":
    - Use <h2> for major sections (which populate the Table of Contents).
    - Use <h3> for subsections.
    - Use [[Topic Name]] syntax inline for any computer science concepts, related technologies, or data structures so they become wiki-links (e.g. "built on [[Arrays]]", "evaluated under [[Big-O Notation]]").

@@ -23,6 +23,8 @@ import { extractLinksAndMetadata } from '../../lib/extractLinks';
 import { getAllIndexedTopics } from '../../lib/searchIndex';
 import { Topic } from '../../lib/types';
 
+import { PromptLibraryPanel } from './PromptLibraryPanel';
+
 const lowlight = createLowlight(common);
 
 interface TopicEditorProps {
@@ -43,6 +45,7 @@ interface TopicEditorProps {
   onDelete?: () => Promise<void>;
   onDiscard: () => void;
   isSaving: boolean;
+  setRightMargin?: (content: React.ReactNode) => void;
 }
 
 export function TopicEditor({
@@ -52,6 +55,7 @@ export function TopicEditor({
   onDelete,
   onDiscard,
   isSaving,
+  setRightMargin,
 }: TopicEditorProps) {
   const isEditing = Boolean(initialTopic);
   const [title, setTitle] = useState(initialTopic?.title || initialTitle);
@@ -93,6 +97,25 @@ export function TopicEditor({
       setSlug(titleToSlug(title));
     }
   }, [title, isEditing, isSlugManual]);
+
+  // Mount the Prompt Library in the right margin rail
+  useEffect(() => {
+    if (setRightMargin) {
+      setRightMargin(
+        <PromptLibraryPanel
+          currentTitle={title}
+          topicType={topicType}
+          onApplyPromptToAi={(promptTopic) => {
+            setAiPrompt(promptTopic || title);
+            setShowAiModal(true);
+          }}
+        />
+      );
+    }
+    return () => {
+      if (setRightMargin) setRightMargin(null);
+    };
+  }, [setRightMargin, title, topicType]);
 
   const editor = useEditor({
     extensions: [
@@ -675,6 +698,8 @@ export function TopicEditor({
           onOpenWikiPicker={() => setShowWikiModal(true)}
           onInsertMermaid={() => setShowDiagramModal(true)}
           onInsertImage={() => setShowImageModal(true)}
+          onSave={handleManualSave}
+          isSaving={isSaving}
         />
       </div>
 

@@ -5,7 +5,11 @@ import { TopicEditor } from '../components/editor/TopicEditor';
 import { saveTopic, deleteTopic } from '../lib/topicsApi';
 import { useAuth } from '../hooks/useAuth';
 
-export default function EditTopicPage() {
+interface EditTopicPageProps {
+  setRightMargin?: (content: React.ReactNode) => void;
+}
+
+export default function EditTopicPage({ setRightMargin }: EditTopicPageProps = {}) {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { isOwner, loading: authLoading } = useAuth();
@@ -61,6 +65,7 @@ export default function EditTopicPage() {
       onDelete={handleDelete}
       onDiscard={() => navigate(`/t/${slug}`)}
       isSaving={isSaving}
+      setRightMargin={setRightMargin}
     />
   );
 }
