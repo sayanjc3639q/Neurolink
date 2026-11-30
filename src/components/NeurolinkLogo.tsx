@@ -4,56 +4,77 @@ interface NeurolinkLogoProps {
 }
 
 /**
- * Custom Neurolink SVG Logo:
- * Represents interconnected neural synopsis nodes inside an iconic knowledge puzzle lettermark 'N'
+ * Free-standing custom Neurolink Logo (no bounding box/container)
+ * High-definition vector mark combining neural nodes, synapse lines, and the iconic N.
  */
 export function NeurolinkLogo({ className = 'w-7 h-7', size = 28 }: NeurolinkLogoProps) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 36 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-label="Neurolink Logo"
     >
-      {/* Background container with rounded edges */}
-      <rect width="40" height="40" rx="8" fill="currentColor" fillOpacity="0.1" />
-      <rect
-        x="0.5"
-        y="0.5"
-        width="39"
-        height="39"
-        rx="7.5"
-        stroke="currentColor"
-        strokeOpacity="0.2"
-      />
-
-      {/* Neural Synapse Interconnection Lines */}
-      <path
-        d="M12 28L20 20M20 20L28 12M20 20L12 12M20 20L28 28"
+      {/* Dynamic Synaptic Interconnection Lines */}
+      <line
+        x1="7"
+        y1="29"
+        x2="18"
+        y2="18"
         stroke="var(--biro)"
         strokeWidth="1.5"
         strokeDasharray="2 2"
-        strokeOpacity="0.6"
+        strokeOpacity="0.75"
+      />
+      <line
+        x1="18"
+        y1="18"
+        x2="29"
+        y2="7"
+        stroke="var(--biro)"
+        strokeWidth="1.5"
+        strokeDasharray="2 2"
+        strokeOpacity="0.75"
+      />
+      <line
+        x1="18"
+        y1="18"
+        x2="7"
+        y2="7"
+        stroke="var(--biro)"
+        strokeWidth="1.5"
+        strokeDasharray="2 2"
+        strokeOpacity="0.75"
+      />
+      <line
+        x1="18"
+        y1="18"
+        x2="29"
+        y2="29"
+        stroke="var(--biro)"
+        strokeWidth="1.5"
+        strokeDasharray="2 2"
+        strokeOpacity="0.75"
       />
 
-      {/* Stylized 'N' Main Trunk */}
+      {/* Bold Free-Standing 'N' Trunk */}
       <path
-        d="M12 30V10L28 30V10"
+        d="M7 29V7L29 29V7"
         stroke="currentColor"
-        strokeWidth="3.2"
+        strokeWidth="3.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Neural Network Nodes */}
-      <circle cx="12" cy="10" r="2.75" fill="var(--biro)" />
-      <circle cx="12" cy="30" r="2.75" fill="var(--biro)" />
-      <circle cx="28" cy="10" r="2.75" fill="var(--biro)" />
-      <circle cx="28" cy="30" r="2.75" fill="var(--biro)" />
-      <circle cx="20" cy="20" r="2" fill="currentColor" />
+      {/* Interconnected Neural Synapse Nodes */}
+      <circle cx="7" cy="7" r="3.2" fill="var(--biro)" />
+      <circle cx="7" cy="29" r="3.2" fill="var(--biro)" />
+      <circle cx="29" cy="7" r="3.2" fill="var(--biro)" />
+      <circle cx="29" cy="29" r="3.2" fill="var(--biro)" />
+      <circle cx="18" cy="18" r="2.2" fill="currentColor" />
     </svg>
   );
 }

@@ -21,7 +21,7 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
         }
       },
       {
-        rootMargin: '0px 0px -60% 0px',
+        rootMargin: '0px 0px -65% 0px',
         threshold: 0.1,
       }
     );
@@ -37,9 +37,9 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   if (headings.length === 0) return null;
 
   return (
-    <div className="flex flex-col mb-8">
-      <div className="text-pencil text-xs font-sans uppercase tracking-wider mb-2 select-none">
-        On this page
+    <div className="sticky top-[70px] max-h-[calc(100vh-90px)] overflow-y-auto pr-2 text-xs font-sans select-none">
+      <div className="text-[11px] font-semibold text-pencil uppercase tracking-wider mb-2.5 pb-1 border-b border-rule">
+        Contents
       </div>
       <nav className="space-y-1">
         {headings.map((h) => {
@@ -48,11 +48,11 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
             <a
               key={h.id}
               href={`#${h.id}`}
-              className={`block text-xs py-1 transition-colors ${
-                h.level === 3 ? 'pl-3' : 'pl-0'
+              className={`block text-[12.5px] py-1 leading-snug transition-colors ${
+                h.level === 3 ? 'pl-2.5 text-pencil' : 'pl-0'
               } ${
                 isActive
-                  ? 'text-ink font-semibold border-l-2 border-biro pl-2 -ml-2.5'
+                  ? 'text-biro font-semibold border-l-2 border-biro pl-2 -ml-[9px] bg-margin/40'
                   : 'text-pencil hover:text-ink'
               }`}
             >

@@ -57,7 +57,115 @@ html.dark {
   }
 }
 
-/* Wiki-link styles */
+/* Code syntax highlighting theme (light & dark mode support) */
+.hljs-comment,
+.hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #d73a49;
+  font-weight: 600;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+  color: #005cc5;
+}
+.hljs-string,
+.hljs-doctag {
+  color: #22863a;
+}
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #6f42c1;
+  font-weight: 600;
+}
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #e36209;
+}
+.hljs-attr,
+.hljs-attribute {
+  color: #005cc5;
+}
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #e36209;
+}
+
+html.dark .hljs-comment,
+html.dark .hljs-quote {
+  color: #8b949e;
+}
+html.dark .hljs-keyword,
+html.dark .hljs-selector-tag,
+html.dark .hljs-subst {
+  color: #ff7b72;
+}
+html.dark .hljs-number,
+html.dark .hljs-literal,
+html.dark .hljs-variable,
+html.dark .hljs-template-variable,
+html.dark .hljs-tag .hljs-attr {
+  color: #79c0ff;
+}
+html.dark .hljs-string,
+html.dark .hljs-doctag {
+  color: #a5d6ff;
+}
+html.dark .hljs-title,
+html.dark .hljs-section,
+html.dark .hljs-selector-id {
+  color: #d2a8ff;
+}
+html.dark .hljs-type,
+html.dark .hljs-class .hljs-title {
+  color: #ffa657;
+}
+html.dark .hljs-attr,
+html.dark .hljs-attribute {
+  color: #79c0ff;
+}
+html.dark .hljs-built_in,
+html.dark .hljs-builtin-name {
+  color: #ffa657;
+}
+
+/* Callout boxes for Key Takeaways, Common Pitfalls, & Notes */
+.callout-box {
+  border-left: 4px solid var(--biro);
+  background-color: var(--margin);
+  padding: 0.85rem 1.15rem;
+  margin: 1.25rem 0;
+  border-radius: 2px;
+  font-size: 0.95rem;
+}
+
+.callout-takeaway {
+  border-left-color: var(--biro);
+  background-color: rgba(42, 77, 181, 0.05);
+}
+
+.callout-pitfall {
+  border-left-color: var(--redline);
+  background-color: rgba(169, 50, 38, 0.05);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 .wiki-link {
   color: var(--biro);
   text-decoration-line: underline;
@@ -128,18 +236,19 @@ mark,
   pointer-events: none;
 }
 
-/* Prose typography overrides for Literata & Marginalia look */
+/* Prose typography overrides for Wikipedia reading density */
 .prose-wiki {
-  font-family: Literata, Georgia, serif;
-  font-size: 1.125rem;
-  line-height: 1.7;
+  font-family: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem; /* ~17px */
+  line-height: 1.65;
   color: var(--ink);
-  max-width: 100%;
+  max-width: 72ch;
 }
 
 @media (max-width: 640px) {
   .prose-wiki {
-    font-size: 1.0625rem;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 }
 
@@ -149,31 +258,34 @@ mark,
   font-family: Literata, Georgia, serif;
   color: var(--ink);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .prose-wiki h2 {
-  font-size: 1.6rem;
-  margin-top: 4rem;
-  margin-bottom: 1rem;
+  font-size: 1.45rem;
+  margin-top: 1.8em;
+  margin-bottom: 0.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--rule);
 }
 
 .prose-wiki h3 {
-  font-size: 1.25rem;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  font-size: 1.15rem;
+  margin-top: 1.3em;
+  margin-bottom: 0.4em;
 }
 
 .prose-wiki p {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.95em;
 }
 
 .prose-wiki blockquote {
-  border-left: 3px solid var(--rule);
-  padding-left: 1rem;
-  font-style: italic;
-  color: var(--pencil);
-  margin: 1.5rem 0;
+  border-left: 3px solid var(--biro);
+  background-color: var(--margin);
+  padding: 0.6rem 1rem;
+  color: var(--ink);
+  margin: 1.2rem 0;
+  border-radius: 2px;
 }
 
 .prose-wiki code {
@@ -220,32 +332,36 @@ mark,
   margin-bottom: 0.5rem;
 }
 
-/* Table styling for Marginalia */
+/* Table styling with Zebra stripes & crisp borders */
 .prose-wiki table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.5rem 0;
-  font-size: 0.875rem;
+  margin: 1.25rem 0;
+  font-size: 0.85rem;
 }
 
 .prose-wiki th {
   background-color: var(--margin);
   color: var(--ink);
-  font-family: Literata, Georgia, serif;
+  font-family: 'Atkinson Hyperlegible', sans-serif;
   font-weight: 600;
   text-align: left;
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.75rem;
   border: 1px solid var(--rule);
 }
 
 .prose-wiki td {
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.75rem;
   border: 1px solid var(--rule);
   color: var(--ink);
 }
 
+.prose-wiki tbody tr:nth-child(even) {
+  background-color: rgba(125, 125, 125, 0.04);
+}
+
 .prose-wiki tr:hover td {
-  background-color: rgba(0, 0, 0, 0.015);
+  background-color: rgba(42, 77, 181, 0.04);
 }
 
 html.dark .prose-wiki tr:hover td {

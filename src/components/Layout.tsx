@@ -20,6 +20,7 @@ import { getAllIndexedTopics } from '../lib/searchIndex';
 import { AppearanceSidebar } from './AppearanceSidebar';
 import { FreeTranslator } from './FreeTranslator';
 import { NeurolinkLogo } from './NeurolinkLogo';
+import { ReadingProgressBar } from './ReadingProgressBar';
 import { useAppearance } from '../context/AppearanceContext';
 
 interface LayoutProps {
@@ -68,6 +69,8 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
+      <ReadingProgressBar />
+
       {/* 1. Wikipedia Top Header Bar (Vector 2022) */}
       <header className="border-b border-rule bg-paper px-4 lg:px-6 py-2.5 sticky top-0 z-40 flex items-center justify-between text-xs">
         {/* Left Section: Menu Toggle + Wikipedia Logo & Wordmark */}
@@ -124,20 +127,36 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
           {/* Free Web Translator */}
           <FreeTranslator />
 
-          {/* Appearance Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowAppearance((prev) => !prev)}
-            className={`hidden lg:flex items-center space-x-1 px-2 py-1 rounded-xs border transition-colors ${
-              showAppearance
-                ? 'bg-margin border-rule text-ink font-medium'
-                : 'border-transparent text-pencil hover:text-ink hover:bg-margin'
-            }`}
-            title="Toggle Appearance settings"
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Appearance</span>
-          </button>
+          {/* Appearance Popover Trigger */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowAppearance((prev) => !prev)}
+              className={`flex items-center space-x-1 px-2 py-1 rounded-xs border transition-colors ${
+                showAppearance
+                  ? 'bg-margin border-rule text-ink font-medium'
+                  : 'border-transparent text-pencil hover:text-ink hover:bg-margin'
+              }`}
+              title="Toggle Appearance settings"
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Appearance</span>
+            </button>
+
+            {/* Appearance Popover Menu */}
+            {showAppearance && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowAppearance(false)}
+                  aria-hidden="true"
+                />
+                <div className="absolute right-0 mt-2 w-56 bg-paper border border-rule shadow-lg rounded-xs p-4 z-50 animate-in fade-in duration-100">
+                  <AppearanceSidebar onHide={() => setShowAppearance(false)} />
+                </div>
+              </>
+            )}
+          </div>
 
           {/* User Account / Sign In */}
           {user ? (
@@ -378,12 +397,12 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
           </div>
         </main>
 
-        {/* Right Margin: Wikipedia Appearance Sidebar or Right Notes */}
-        {showAppearance && (
-          <aside className="hidden lg:block w-[240px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-48px)] p-5 sticky top-[48px] h-[calc(100vh-48px)] overflow-y-auto">
-            {rightMargin || <AppearanceSidebar onHide={() => setShowAppearance(false)} />}
+        {/* Right Margin: Table of Contents & Backlinks (when available) */}
+        {rightMargin ? (
+          <aside className="hidden lg:block w-[240px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-48px)] p-4 sticky top-[48px] h-[calc(100vh-48px)] overflow-y-auto">
+            {rightMargin}
           </aside>
-        )}
+        ) : null}
       </div>
     </div>
   );

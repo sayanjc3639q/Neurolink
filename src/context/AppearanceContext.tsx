@@ -21,7 +21,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   });
 
   const [contentWidth, setContentWidthState] = useState<ContentWidth>(() => {
-    return (localStorage.getItem('wiki_appearance_width') as ContentWidth) || 'standard';
+    return (localStorage.getItem('wiki_appearance_width') as ContentWidth) || 'wide';
   });
 
   const [themeColor, setThemeColorState] = useState<ThemeColor>(() => {

@@ -108,14 +108,14 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
   return (
     <div className="space-y-8">
       {/* Header */}
-      <header className="border-b border-rule pb-6">
-        <div className="flex items-baseline justify-between mb-2">
-          <div className="flex items-center gap-3">
-            <h1 className="font-serif font-semibold text-3xl sm:text-4xl text-ink tracking-tight">
+      <header className="border-b border-rule pb-4 mb-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-serif font-bold text-2xl sm:text-3xl text-ink tracking-tight">
               {topic.title}
             </h1>
             {topic.topicType && topic.topicType !== 'note' && (
-              <span className="text-[11px] font-sans font-semibold uppercase tracking-wider px-2 py-0.5 bg-margin border border-rule text-pencil rounded">
+              <span className="text-[10px] font-sans font-semibold uppercase tracking-wider px-2 py-0.5 bg-margin border border-rule text-pencil rounded-xs">
                 {topic.topicType === 'comparison'
                   ? 'Comparison'
                   : topic.topicType === 'review'
@@ -126,37 +126,38 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
               </span>
             )}
           </div>
-          {isOwner && (
-            <Link
-              to={`/t/${slug}/edit`}
-              className="text-xs text-pencil hover:text-ink font-sans underline"
-            >
-              Edit
-            </Link>
-          )}
+
+          <div className="flex items-center space-x-3 text-xs text-pencil font-sans">
+            {updatedDateStr && <span>Updated {updatedDateStr}</span>}
+            {topic.contentText && (
+              <>
+                <span>•</span>
+                <span>
+                  {Math.max(1, Math.ceil(topic.contentText.split(/\s+/).filter(Boolean).length / 200))} min read
+                </span>
+              </>
+            )}
+            {isOwner && (
+              <>
+                <span>•</span>
+                <Link
+                  to={`/t/${slug}/edit`}
+                  className="text-biro hover:underline"
+                >
+                  Edit
+                </Link>
+              </>
+            )}
+          </div>
         </div>
 
         {topic.summary && (
-          <p className="font-serif italic text-lg text-pencil leading-relaxed mt-2 mb-3">
+          <p className="font-sans text-pencil text-sm sm:text-base leading-relaxed mt-1 mb-2.5">
             {topic.summary}
           </p>
         )}
 
         <TagChips tags={topic.tags || []} />
-
-        {updatedDateStr && (
-          <div className="text-xs text-pencil font-sans mt-3 flex items-center space-x-3">
-            <span>Updated {updatedDateStr}</span>
-            {topic.contentText && (
-              <>
-                <span>•</span>
-                <span>
-                  {Math.max(1, Math.ceil(topic.contentText.split(/\s+/).filter(Boolean).length / 200))} min read ({topic.contentText.split(/\s+/).filter(Boolean).length} words)
-                </span>
-              </>
-            )}
-          </div>
-        )}
       </header>
 
       {/* Mobile disclosures (<1100px) */}
