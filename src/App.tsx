@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppearanceProvider } from './context/AppearanceContext';
 import { Layout } from './components/Layout';
 import { SearchPalette } from './components/SearchPalette';
+import { ScrollToTop } from './components/ScrollToTop';
 import Home from './pages/Home';
 import TopicPage from './pages/TopicPage';
 import AllTopics from './pages/AllTopics';
@@ -62,6 +63,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppearanceProvider>
+        <ScrollToTop />
         <Layout rightMargin={rightMargin} onOpenSearch={() => setIsSearchOpen(true)}>
           <Routes>
             <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} />} />

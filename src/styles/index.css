@@ -50,10 +50,14 @@ html.dark {
     font-size: 18px;
   }
 
-  /* Focus ring standards */
+  /* Clean focus rings: remove default browser blue/black boxy outlines and only show subtle ring on keyboard nav */
+  *:focus {
+    outline: none;
+  }
+
   *:focus-visible {
-    outline: 2px solid var(--biro);
-    outline-offset: 2px;
+    outline: 1.5px solid var(--biro);
+    outline-offset: 1px;
   }
 }
 
