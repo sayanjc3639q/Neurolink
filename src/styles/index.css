@@ -19,14 +19,14 @@
 }
 
 html.dark {
-  --paper: #10162B;
-  --margin: #161D36;
-  --ink: #E6E9F2;
-  --pencil: #9AA3BA;
-  --rule: #2A3354;
-  --biro: #8FAAF5;
-  --redline: #F08C80;
-  --marker: #6B6620;
+  --paper: #1A1A1A;
+  --margin: #222222;
+  --ink: #EAEAEA;
+  --pencil: #9A9A9A;
+  --rule: #333333;
+  --biro: #6B95FF;
+  --redline: #FF7B72;
+  --marker: #4D4410;
   --marker-text: #FFF9C2;
 }
 
@@ -41,9 +41,11 @@ html.dark {
   html.text-size-small {
     font-size: 14px;
   }
+
   html.text-size-standard {
     font-size: 16px;
   }
+
   html.text-size-large {
     font-size: 18px;
   }

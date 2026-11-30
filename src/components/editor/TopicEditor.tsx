@@ -186,17 +186,15 @@ export function TopicEditor({
     }
   }, [editor, initialTopic]);
 
-  // Check for local draft on mount
+  // Check for local draft on mount (silent restore for unsaved new topics without annoying prompt)
   useEffect(() => {
     if (!editor) return;
+    // Don't pop up browser confirm dialogs on edit or new page
     const draft = localStorage.getItem(localStorageKey);
-    if (draft) {
+    if (draft && !initialTopic) {
       try {
         const parsed = JSON.parse(draft);
-        if (
-          parsed.content &&
-          window.confirm('A draft saved on this device was found. Restore it?')
-        ) {
+        if (parsed.content) {
           editor.commands.setContent(parsed.content);
           if (parsed.summary) setSummary(parsed.summary);
           if (parsed.tags) setTags(parsed.tags);
@@ -204,7 +202,7 @@ export function TopicEditor({
         }
       } catch {}
     }
-  }, [editor, localStorageKey]);
+  }, [editor, localStorageKey, initialTopic]);
 
   // Autosave draft every 5 seconds
   useEffect(() => {

@@ -16,6 +16,7 @@ import { getRecentChanges } from '../lib/topicsApi';
 import { getAllIndexedTopics } from '../lib/searchIndex';
 import { Topic } from '../lib/types';
 import { TagChips } from '../components/TagChips';
+import { NeurolinkLogo } from '../components/NeurolinkLogo';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Home({ onOpenSearch }: { onOpenSearch: () => void }) {
@@ -76,6 +77,7 @@ export default function Home({ onOpenSearch }: { onOpenSearch: () => void }) {
       <section className="pt-2 pb-6 border-b border-rule">
         <div className="flex items-baseline justify-between mb-3">
           <div className="flex items-center space-x-3">
+            <NeurolinkLogo className="w-10 h-10 text-ink" size={40} />
             <h1 className="font-serif font-bold text-4xl sm:text-5xl text-ink tracking-tight">
               Neurolink
             </h1>

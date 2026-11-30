@@ -19,6 +19,7 @@ import { TrailRail, MobileTrail, useTrailManager } from './Trail';
 import { getAllIndexedTopics } from '../lib/searchIndex';
 import { AppearanceSidebar } from './AppearanceSidebar';
 import { FreeTranslator } from './FreeTranslator';
+import { NeurolinkLogo } from './NeurolinkLogo';
 import { useAppearance } from '../context/AppearanceContext';
 
 interface LayoutProps {
@@ -81,9 +82,7 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
           </button>
 
           <Link to="/" className="flex items-center space-x-2.5 group">
-            <div className="w-7 h-7 bg-ink text-paper font-serif font-black flex items-center justify-center text-sm rounded-xs border border-rule group-hover:bg-biro transition-colors shadow-2xs">
-              N
-            </div>
+            <NeurolinkLogo className="w-8 h-8 text-ink group-hover:text-biro transition-colors" size={32} />
             <div className="flex flex-col leading-none">
               <span className="font-serif font-bold text-lg text-ink tracking-tight">
                 NEUROLINK
