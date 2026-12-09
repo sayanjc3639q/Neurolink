@@ -82,9 +82,10 @@ Before writing a single word of the article, THINK FIRST:
   * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C/IEEE), and authoritative documentation. When referencing a paper or specification, include its title in quotes and author (e.g. Vaswani et al., "Attention Is All You Need" (2017) or Fielding, "RFC 7230: HTTP/1.1"). You may also include a direct URL if known (e.g. to arXiv, RFC Editor, or official docs).
 - No emojis and no exclamation marks anywhere.
 
-==== PART D: OUTPUT FORMAT ====
-Output exactly in this order, with these labels, and nothing before or after (no greetings, no commentary):
+==== PART D: OUTPUT FORMAT (SINGLE COPYABLE MARKDOWN BLOCK) ====
+Output the ENTIRE response inside ONE single copyable \`\`\`markdown code block (so it can be copied with one click), using this exact structure inside, and nothing before or after the block:
 
+\`\`\`markdown
 TITLE:
 <title>
 
@@ -96,6 +97,7 @@ TAGS:
 
 BODY:
 <full Markdown body>
+\`\`\`
 
 Before answering, silently verify: summary is 280 characters or fewer; 2-5 lowercase tags; valid H2/H3 structure tailored uniquely to this topic; 20+ wiki-links; at least one valid mermaid diagram, one table and one annotated code block; bold definitions and <mark> takeaways present; non-obvious/frequently missed concepts included; "## Related Topics" is explicitly included immediately above "## Further Reading"; no emojis or exclamation marks; no invented facts. Do not print this check.`
     : `You are an expert technical writer and computer science educator. Write a focused, precise, textbook-quality sub-topic study note for a Wikipedia-style technical wiki called “Neurolink”.
@@ -126,9 +128,10 @@ CONTENT TYPE: ${selectedType.toUpperCase()} (FOCUSED SUB-TOPIC)
    - HIGHLIGHTS: use <mark>invariant rule</mark> for crucial guarantees.
    - TONE: Crisp, precise technical reference. Zero fluff.
 
-==== PART B: OUTPUT FORMAT ====
-Output exactly in this order, with these labels, and nothing before or after (no greetings, no commentary):
+==== PART B: OUTPUT FORMAT (SINGLE COPYABLE MARKDOWN BLOCK) ====
+Output the ENTIRE response inside ONE single copyable \`\`\`markdown code block (so it can be copied with one click), using this exact structure inside, and nothing before or after the block:
 
+\`\`\`markdown
 TITLE:
 <title>
 
@@ -140,6 +143,7 @@ TAGS:
 
 BODY:
 <full Markdown body>
+\`\`\`
 
 Before answering, silently verify: summary under 240 chars; 3-5 focused H2 headings; parent and sister concepts wiki-linked; 1 focused mermaid diagram; 1 concrete code or inspection block; "## Related Topics" present; zero introductory fluff or repetition of parent basics. Do not print this check.`;
 
