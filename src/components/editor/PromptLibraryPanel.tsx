@@ -55,18 +55,19 @@ Audience: an intermediate developer building an enduring mental model. Define ev
    - HIGHLIGHTS: bold key definitions and use <mark>important takeaway</mark> for crucial invariants, rules or properties.
    - TONE: Studious, calm, textbook-manual style without marketing buzzwords, emojis, or exclamation marks.
 
-==== PART B: ADAPTIVE STRUCTURAL THINKING (DO NOT USE A STATIC REPETITIVE TEMPLATE) ====
+==== PART B: THINK BEFORE GENERATING (ADAPTIVE STRUCTURAL THINKING) ====
 CRITICAL INSTRUCTION TO PREVENT FORMULAIC / IDENTICAL SECTIONS:
 Do NOT blindly copy a generic list of H2 headings like "Overview, History, Advantages, Drawbacks".
-Before generating, THINK FIRST:
-1. What are the unique domain-specific dimensions of "${topicName}"?
-2. What are the specific sub-headings that naturally emerge from THIS problem space?
+Before writing a single word of the article, THINK FIRST:
+1. Which specific sub-concepts, mechanics, and topics are GREATEST for explaining "${topicName}" so an intermediate developer builds a rock-solid mental model?
+2. What are the unique domain-specific dimensions of "${topicName}"?
+3. What specific H2 headings naturally emerge from THIS problem space?
    - If it's a protocol (e.g., TCP, Raft, HTTP/3): Focus on Packet Anatomy, Handshake Mechanics, State Transition Machine, Edge Failure Recovery, and Wire Overhead.
    - If it's a data structure (e.g., LSM-Tree, B-Tree, Bloom Filter): Focus on Memory Layout & Pointer Graph, Mutation Invariants, Cache-Line Locality, Compaction/Rebalancing Algorithms, and Amortized Complexity.
    - If it's a systems challenge / architecture: Focus on Operational Scale & SLA Bounds, Component Topology, Hotspot Mitigations, Network Partition Quorums, and Cost-at-Scale.
    - If it's a language concept (e.g., Rust Lifetimes, Python GIL, Go Goroutines): Focus on Compiler Checking Rules, Runtime Memory Footprint, Scheduling / Assembly Invariants, and Profiling / Escape Analysis.
-3. Select 6 to 9 custom H2 headings that directly fit this topic. Merge or omit anything that does not add deep technical value.
-4. UNCOVER WHAT NORMAL ARTICLES MISS: Dedicate sections or explicit sub-sections to non-obvious nuances, such as:
+4. Select 6 to 9 custom H2 headings that directly fit those chosen concepts. Generate the article around those high-impact topics, and merge or omit anything that does not add deep technical value.
+5. UNCOVER WHAT NORMAL ARTICLES MISS: Dedicate sections or explicit sub-sections to non-obvious nuances, such as:
    - What happens at the hardware/OS boundary (kernel bypass, CPU branch prediction, memory alignment, syscall costs).
    - Historical predecessors that failed and WHY they were abandoned.
    - Obscure edge cases, silent corruption risks, or security attack surfaces.
@@ -77,7 +78,7 @@ Before generating, THINK FIRST:
 - Every paragraph must add information. No repetition, padding or vague praise.
 - Prefer short paragraphs and tight sentences; use bullets only for genuinely list-like content.
 - MANDATORY CLOSING SECTIONS (Order matters): Every article MUST conclude with a "## Related Topics" section placed immediately before "## Further Reading".
-  * "## Related Topics": A rich bulleted list of 6 to 10 adjacent concepts, sister technologies, prerequisites, and non-obvious related ideas that ordinary articles miss, each formatted as a [[Topic Title]] wiki-link with a brief one-line explanation of its conceptual bridge.
+  * "## Related Topics" (For More Details): Tell the reader which topics they can refer to for more details. Provide a rich bulleted list of 6 to 10 adjacent concepts, sister technologies, prerequisites, and non-obvious related ideas that ordinary articles miss, each formatted as a [[Topic Title]] wiki-link with a brief one-line explanation of what deeper detail they will find there.
   * "## Further Reading": Lists seminal papers, books, specifications (RFC/W3C/IEEE), and authoritative documentation. When referencing a paper or specification, include its title in quotes and author (e.g. Vaswani et al., "Attention Is All You Need" (2017) or Fielding, "RFC 7230: HTTP/1.1"). You may also include a direct URL if known (e.g. to arXiv, RFC Editor, or official docs).
 - No emojis and no exclamation marks anywhere.
 
