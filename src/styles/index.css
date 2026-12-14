@@ -8,14 +8,17 @@
 
 :root {
   --paper: #FFFFFF;
-  --margin: #EEF4FC;
-  --ink: #111827;
+  --margin: #E6ECF8;
+  --ink: #111111;
   --pencil: #4B5563;
-  --rule: #C4D6EC;
-  --biro: #0044CC;
-  --redline: #C81E1E;
-  --marker: #FEF08A;
-  --marker-text: #111827;
+  --rule: #99B3D6;
+  --biro: #0000CC;
+  --yahoo-red: #CC0000;
+  --yahoo-navy: #336699;
+  --yahoo-yellow: #FFF2CC;
+  --redline: #CC0000;
+  --marker: #FFFFCC;
+  --marker-text: #111111;
 }
 
 html.dark {
@@ -23,8 +26,11 @@ html.dark {
   --margin: #20242C;
   --ink: #F3F4F6;
   --pencil: #9CA3AF;
-  --rule: #2F3747;
+  --rule: #3B4963;
   --biro: #60A5FA;
+  --yahoo-red: #FF4D4D;
+  --yahoo-navy: #2B4C7E;
+  --yahoo-yellow: #3B3318;
   --redline: #F87171;
   --marker: #4D4410;
   --marker-text: #FFF9C2;
@@ -34,7 +40,7 @@ html.dark {
   body {
     background-color: var(--paper);
     color: var(--ink);
-    font-family: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
   }
 
   /* Wikipedia Text Size scaling */
@@ -175,13 +181,16 @@ html.dark .hljs-builtin-name {
   text-decoration-line: underline;
   text-decoration-style: solid;
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
   cursor: pointer;
-  transition: text-decoration-thickness 0.1s ease;
+}
+
+.wiki-link:visited {
+  color: #551A8B;
 }
 
 .wiki-link:hover {
-  text-decoration-thickness: 2px;
+  color: var(--yahoo-red);
 }
 
 .wiki-link-red {
@@ -240,37 +249,42 @@ mark,
   pointer-events: none;
 }
 
-/* Prose typography overrides for Wikipedia reading density */
+/* Prose typography overrides for Classic Yahoo Portal reading density */
 .prose-wiki {
-  font-family: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.0625rem; /* ~17px */
-  line-height: 1.65;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--ink);
-  max-width: 72ch;
+  max-width: 78ch;
 }
 
 @media (max-width: 640px) {
   .prose-wiki {
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.55;
   }
 }
 
 .prose-wiki h1,
 .prose-wiki h2,
 .prose-wiki h3 {
-  font-family: Literata, Georgia, serif;
+  font-family: Arial, Helvetica, sans-serif;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
 }
 
 .prose-wiki h2 {
-  font-size: 1.45rem;
-  margin-top: 1.8em;
-  margin-bottom: 0.5em;
-  padding-bottom: 0.25em;
+  font-size: 1.15rem;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+  padding: 0.25em 0.5em;
+  background-color: #EEF3FB;
   border-bottom: 1px solid var(--rule);
+}
+
+html.dark .prose-wiki h2 {
+  background-color: #20242C;
 }
 
 .prose-wiki h3 {

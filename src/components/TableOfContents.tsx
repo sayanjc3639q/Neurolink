@@ -37,26 +37,29 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   if (headings.length === 0) return null;
 
   return (
-    <div className="text-xs font-sans select-none">
-      <div className="text-[11px] font-semibold text-pencil uppercase tracking-wider mb-2.5 pb-1 border-b border-rule">
+    <div className="border border-rule bg-paper text-xs font-sans select-none">
+      <div className="bg-[#FFF2CC] dark:bg-margin text-ink font-bold text-[11px] uppercase tracking-wider px-2.5 py-1 border-b border-rule">
         Contents
       </div>
-      <nav className="space-y-0.5">
-        {headings.map((h) => {
+      <nav className="p-2 space-y-1">
+        {headings.map((h, i) => {
           const isActive = activeId === h.id;
           return (
             <a
               key={h.id}
               href={`#${h.id}`}
-              className={`block text-[12px] py-1 leading-snug transition-colors rounded-xs ${
-                h.level === 3 ? 'pl-3 text-pencil' : 'pl-1.5'
+              className={`flex items-start gap-1 text-[12px] py-0.5 leading-snug underline ${
+                h.level === 3 ? 'pl-3' : 'pl-0'
               } ${
                 isActive
-                  ? 'text-biro font-semibold border-l-2 border-biro bg-margin/50'
-                  : 'text-pencil hover:text-ink hover:bg-margin/30'
+                  ? 'text-[#CC0000] dark:text-biro font-bold'
+                  : 'text-biro hover:text-[#CC0000]'
               }`}
             >
-              {h.text}
+              <span className="shrink-0 w-3 text-[10px] no-underline">
+                {isActive ? '▸' : `${i + 1}.`}
+              </span>
+              <span>{h.text}</span>
             </a>
           );
         })}

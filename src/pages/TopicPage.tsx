@@ -164,9 +164,14 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
         </div>
 
         {topic.summary && (
-          <p className="font-sans text-pencil text-sm sm:text-base leading-relaxed mt-1 mb-2.5">
-            {topic.summary}
-          </p>
+          <div className="bg-[#F5F8FD] dark:bg-margin border border-[#C5D5EC] dark:border-rule p-3 mt-2 mb-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#003399] dark:text-biro mb-1">
+              At a Glance
+            </div>
+            <p className="font-sans text-ink text-xs sm:text-[13px] leading-relaxed">
+              {topic.summary}
+            </p>
+          </div>
         )}
 
         <TagChips tags={topic.tags || []} />
