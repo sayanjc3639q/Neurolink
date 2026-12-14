@@ -68,6 +68,8 @@ export function TopicEditor({
     initialTopic?.topicType || 'note'
   );
   const [parentSlug, setParentSlug] = useState<string>(initialTopic?.parentSlug || '');
+  const [parentSearch, setParentSearch] = useState<string>('');
+  const [showParentDropdown, setShowParentDropdown] = useState<boolean>(false);
   const [orderIndex, setOrderIndex] = useState<number>(initialTopic?.orderIndex ?? 0);
   const [ignorePrefixSorting, setIgnorePrefixSorting] = useState<boolean>(
     initialTopic?.ignorePrefixSorting ?? false
@@ -627,27 +629,88 @@ export function TopicEditor({
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <div className="col-span-2">
+          <div className="col-span-2 relative">
             <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
               Parent Topic (Optional)
             </label>
-            <select
-              value={parentSlug}
-              onChange={(e) => {
-                setParentSlug(e.target.value);
-                setSaveStatus('unsaved');
-              }}
-              className="w-full bg-paper border border-rule focus:border-biro px-2 py-1.5 text-xs text-ink focus:outline-none rounded-xs"
-            >
-              <option value="">Standalone Topic (No Parent)</option>
-              {allTopics
-                .filter((t) => t.slug !== slug)
-                .map((t) => (
-                  <option key={t.slug} value={t.slug}>
-                    {t.title} (/t/{t.slug})
-                  </option>
-                ))}
-            </select>
+            <div className="relative flex items-center">
+              <input
+                type="text"
+                value={
+                  showParentDropdown
+                    ? parentSearch
+                    : parentSlug
+                    ? allTopics.find((t) => t.slug === parentSlug)?.title || parentSlug
+                    : ''
+                }
+                onFocus={() => {
+                  setParentSearch('');
+                  setShowParentDropdown(true);
+                }}
+                onBlur={() => setTimeout(() => setShowParentDropdown(false), 150)}
+                onChange={(e) => {
+                  setParentSearch(e.target.value);
+                  setShowParentDropdown(true);
+                }}
+                placeholder="Search parent topic (or leave blank)..."
+                className="w-full bg-paper border border-rule focus:border-biro px-2.5 py-1.5 pr-12 text-xs text-ink placeholder:text-pencil focus:outline-none rounded-xs"
+              />
+              {parentSlug && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setParentSlug('');
+                    setParentSearch('');
+                    setSaveStatus('unsaved');
+                  }}
+                  className="absolute right-1.5 text-[10px] text-pencil hover:text-[#CC0000] px-1"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            {showParentDropdown && (
+              <div className="absolute z-40 left-0 right-0 mt-1 max-h-44 overflow-y-auto bg-paper border border-[#99B3D6] shadow-md text-xs">
+                <button
+                  type="button"
+                  onMouseDown={() => {
+                    setParentSlug('');
+                    setParentSearch('');
+                    setShowParentDropdown(false);
+                    setSaveStatus('unsaved');
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 hover:bg-[#E6ECF8] text-pencil italic border-b border-rule"
+                >
+                  Standalone Topic (No Parent)
+                </button>
+                {allTopics
+                  .filter(
+                    (t) =>
+                      t.slug !== slug &&
+                      (t.title.toLowerCase().includes(parentSearch.toLowerCase().trim()) ||
+                        t.slug.toLowerCase().includes(parentSearch.toLowerCase().trim()))
+                  )
+                  .slice(0, 20)
+                  .map((t) => (
+                    <button
+                      key={t.slug}
+                      type="button"
+                      onMouseDown={() => {
+                        setParentSlug(t.slug);
+                        setParentSearch('');
+                        setShowParentDropdown(false);
+                        setSaveStatus('unsaved');
+                      }}
+                      className={`w-full text-left px-2.5 py-1.5 hover:bg-[#E6ECF8] flex items-center justify-between ${
+                        parentSlug === t.slug ? 'bg-[#DCE4F5] font-bold text-[#003399]' : 'text-ink'
+                      }`}
+                    >
+                      <span className="truncate">{t.title}</span>
+                      <span className="text-[10px] font-mono text-pencil ml-2 shrink-0">/t/{t.slug}</span>
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
