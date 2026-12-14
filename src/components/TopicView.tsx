@@ -92,7 +92,9 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
             const targetSlug = targetTitle
               .toLowerCase()
               .replace(/[^\w\s-]/g, '')
-              .replace(/\s+/g, '-');
+              .trim()
+              .replace(/\s+/g, '-')
+              .replace(/^-+|-+$/g, '');
             elements.push(
               <WikiLink
                 key={`wiki-${match.index}`}
