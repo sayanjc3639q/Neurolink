@@ -23,7 +23,6 @@ import { extractLinksAndMetadata } from '../../lib/extractLinks';
 import { getAllIndexedTopics } from '../../lib/searchIndex';
 import { Topic } from '../../lib/types';
 import { wouldCreateCycle } from '../../lib/topicsApi';
-import { parseFullMarkdownTopic } from '../../lib/markdownParser';
 
 import { PromptLibraryPanel } from './PromptLibraryPanel';
 
@@ -87,8 +86,6 @@ export function TopicEditor({
   const [aiPrompt, setAiPrompt] = useState('');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [editorMode, setEditorMode] = useState<'manual' | 'markdown'>('manual');
-  const [rawMarkdownInput, setRawMarkdownInput] = useState('');
   const [showPromptAssistant, setShowPromptAssistant] = useState(true);
   const [diagramPreviewCode, setDiagramPreviewCode] = useState(`graph TD
     Client[Client / Browser] -->|HTTP / TLS| CDN[Edge CDN / Proxy]
@@ -253,30 +250,6 @@ export function TopicEditor({
       }
       setSaveStatus('unsaved');
     }
-  };
-
-  const handleParseFullMarkdown = () => {
-    if (!rawMarkdownInput.trim() || !editor) return;
-    const parsed = parseFullMarkdownTopic(rawMarkdownInput);
-
-    if (parsed.title) {
-      setTitle(parsed.title);
-      if (!isEditing && !isSlugManual) {
-        setSlug(titleToSlug(parsed.title));
-      }
-    }
-    if (parsed.summary) {
-      setSummary(parsed.summary);
-    }
-    if (parsed.tags.length > 0) {
-      setTags(parsed.tags);
-    }
-    if (parsed.bodyHtml) {
-      editor.commands.setContent(parsed.bodyHtml);
-    }
-
-    setSaveStatus('unsaved');
-    setEditorMode('manual');
   };
 
   const handleManualSave = async () => {
@@ -540,37 +513,11 @@ export function TopicEditor({
 
   return (
     <div className="relative border-l-2 border-ink pl-4 sm:pl-6 -ml-4 sm:-ml-6 py-2">
-      {/* Editing indication label & Mode Toggle */}
+      {/* Editing indication label */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-rule mb-6 text-xs text-pencil">
-        <div className="flex items-center space-x-3">
-          <span className="font-semibold text-ink uppercase tracking-wider">
-            {isEditing ? 'Editing topic' : 'New topic'}
-          </span>
-          <div className="inline-flex border border-rule rounded-xs overflow-hidden bg-margin">
-            <button
-              type="button"
-              onClick={() => setEditorMode('manual')}
-              className={`px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-                editorMode === 'manual'
-                  ? 'bg-ink text-paper'
-                  : 'text-pencil hover:text-ink'
-              }`}
-            >
-              Manual Editor
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditorMode('markdown')}
-              className={`px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-                editorMode === 'markdown'
-                  ? 'bg-ink text-paper'
-                  : 'text-pencil hover:text-ink'
-              }`}
-            >
-              Paste Full Markdown
-            </button>
-          </div>
-        </div>
+        <span className="font-semibold text-ink uppercase tracking-wider">
+          {isEditing ? 'Editing topic' : 'New topic'}
+        </span>
         <div className="flex items-center space-x-3">
           {setRightMargin && (
             <button
@@ -604,57 +551,6 @@ export function TopicEditor({
           </button>
         </div>
       </div>
-
-      {/* Paste Full Markdown Mode */}
-      {editorMode === 'markdown' && (
-        <div className="mb-8 p-4 border border-rule bg-margin/40 rounded-xs space-y-3 font-sans">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-serif font-semibold text-base text-ink">
-                Import Entire Markdown Document
-              </h3>
-              <p className="text-xs text-pencil mt-0.5">
-                Paste the complete single markdown block (with <code className="bg-paper px-1 border border-rule">TITLE:</code>, <code className="bg-paper px-1 border border-rule">SUMMARY:</code>, <code className="bg-paper px-1 border border-rule">TAGS:</code>, and <code className="bg-paper px-1 border border-rule">BODY:</code>). Everything will be parsed automatically.
-              </p>
-            </div>
-          </div>
-
-          <textarea
-            value={rawMarkdownInput}
-            onChange={(e) => setRawMarkdownInput(e.target.value)}
-            rows={16}
-            placeholder={`TITLE:\nYour Topic Title\n\nSUMMARY:\n1-2 sentence overview (max 280 chars)\n\nTAGS:\ntag1, tag2, tag3\n\nBODY:\n## First Section\n...`}
-            className="w-full p-3 bg-paper border border-rule text-xs font-mono text-ink placeholder:text-pencil/70 focus:outline-none focus:border-ink rounded-xs leading-relaxed"
-          />
-
-          <div className="flex items-center justify-between pt-1">
-            <button
-              type="button"
-              onClick={() => setRawMarkdownInput('')}
-              className="text-xs text-pencil hover:text-redline transition-colors"
-            >
-              Clear input
-            </button>
-            <div className="flex items-center space-x-2">
-              <button
-                type="button"
-                onClick={() => setEditorMode('manual')}
-                className="px-3 py-1.5 text-xs text-pencil hover:text-ink border border-rule bg-paper rounded-xs"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleParseFullMarkdown}
-                disabled={!rawMarkdownInput.trim()}
-                className="px-4 py-1.5 text-xs font-medium bg-ink text-paper hover:opacity-90 disabled:opacity-50 rounded-xs transition-opacity"
-              >
-                Parse &amp; Fill Editor
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Title & Slug */}
       <div className="mb-4">
