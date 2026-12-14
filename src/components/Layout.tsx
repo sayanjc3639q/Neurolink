@@ -250,7 +250,7 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
                   className="flex items-center space-x-2 text-biro font-medium py-1.5 px-2 hover:bg-margin rounded-xs"
                 >
                   <PlusCircle className="w-4 h-4 text-biro" />
-                  <span>+ Create article</span>
+                  <span>Create article</span>
                 </Link>
               )}
             </nav>
