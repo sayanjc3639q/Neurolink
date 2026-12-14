@@ -10,6 +10,7 @@ import {
   getAllTopicsAdmin,
   toggleArchiveTopic,
   deleteTopic,
+  deleteAllTopics,
 } from '../lib/topicsApi';
 import { Topic, WriterRecord } from '../lib/types';
 import { ContributionGraph } from '../components/ContributionGraph';
@@ -79,6 +80,24 @@ export default function Profile() {
       setActionSuccess(`Topic "${title}" permanently deleted.`);
     } catch (err: any) {
       setActionError(err.message || 'Failed to delete topic.');
+    }
+  };
+
+  const handleDeleteAllTopicsAdmin = async () => {
+    if (
+      !window.confirm(
+        `WARNING: This will permanently delete ALL ${allTopics.length} articles/blogs from the website. This cannot be undone. Continue?`
+      )
+    ) {
+      return;
+    }
+    try {
+      const count = await deleteAllTopics();
+      setAllTopics([]);
+      setPublications([]);
+      setActionSuccess(`Successfully deleted all ${count} articles from the website.`);
+    } catch (err: any) {
+      setActionError(err.message || 'Failed to delete all topics.');
     }
   };
 
@@ -356,6 +375,17 @@ export default function Profile() {
                 >
                   Archived ({allTopics.filter((t) => t.isArchived).length})
                 </button>
+                {allTopics.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteAllTopicsAdmin}
+                    className="ml-2 flex items-center space-x-1 px-2.5 py-1 rounded-xs border border-redline bg-redline text-white hover:opacity-90 font-semibold transition-opacity"
+                    title="Permanently delete all articles"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete All</span>
+                  </button>
+                )}
               </div>
             </div>
 

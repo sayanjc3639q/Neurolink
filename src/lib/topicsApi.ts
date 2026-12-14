@@ -186,6 +186,39 @@ export async function deleteTopic(slug: string): Promise<void> {
   await removeLocalIndexDoc(slug);
 }
 
+export async function deleteAllTopics(): Promise<number> {
+  const colRef = collection(db, TOPICS_COLLECTION);
+  const snap = await getDocs(colRef);
+  if (snap.empty) return 0;
+
+  const docs = snap.docs;
+  const BATCH_LIMIT = 450;
+
+  for (let i = 0; i < docs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    const chunk = docs.slice(i, i + BATCH_LIMIT);
+    chunk.forEach((d) => batch.delete(d.ref));
+
+    if (i + BATCH_LIMIT >= docs.length) {
+      const metaRef = doc(db, META_COLLECTION, SEARCH_VERSION_DOC);
+      const currentMeta = await getSearchIndexVersion();
+      const nextVersion = (currentMeta?.version || 0) + 1;
+      batch.set(metaRef, {
+        version: nextVersion,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  }
+
+  for (const d of docs) {
+    await removeLocalIndexDoc(d.id);
+  }
+
+  return docs.length;
+}
+
 export async function getBacklinks(slug: string): Promise<Topic[]> {
   const q = query(
     collection(db, TOPICS_COLLECTION),
