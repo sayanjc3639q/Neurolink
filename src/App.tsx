@@ -6,6 +6,7 @@ import { AppearanceProvider } from './context/AppearanceContext';
 import { Layout } from './components/Layout';
 import { SearchPalette } from './components/SearchPalette';
 import { ScrollToTop } from './components/ScrollToTop';
+import { ClassicPopupNotice } from './components/ClassicPopupNotice';
 import Home from './pages/Home';
 import TopicPage from './pages/TopicPage';
 import AllTopics from './pages/AllTopics';
@@ -13,6 +14,10 @@ import RecentChanges from './pages/RecentChanges';
 import TagPage from './pages/TagPage';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
+import SeminarsPage from './pages/SeminarsPage';
+import PapersPage from './pages/PapersPage';
+import ContributePage from './pages/ContributePage';
+import DonatePage from './pages/DonatePage';
 import NotFound from './pages/NotFound';
 import { getOrInitSearchIndex } from './lib/searchIndex';
 
@@ -33,6 +38,22 @@ const queryClient = new QueryClient({
 export default function App() {
   const [rightMargin, setRightMargin] = useState<React.ReactNode>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isNoticeOpen, setIsNoticeOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem('neurolink_hide_notice_v1') !== 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleCloseNotice = (dontShowAgain: boolean) => {
+    setIsNoticeOpen(false);
+    if (dontShowAgain) {
+      try {
+        sessionStorage.setItem('neurolink_hide_notice_v1', 'true');
+      } catch {}
+    }
+  };
 
   // Initialize search index in background
   useEffect(() => {
@@ -64,9 +85,13 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AppearanceProvider>
         <ScrollToTop />
-        <Layout rightMargin={rightMargin} onOpenSearch={() => setIsSearchOpen(true)}>
+        <Layout
+          rightMargin={rightMargin}
+          onOpenSearch={() => setIsSearchOpen(true)}
+          onOpenNotice={() => setIsNoticeOpen(true)}
+        >
           <Routes>
-            <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} />} />
+            <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} setRightMargin={setRightMargin} />} />
             <Route path="/t/:slug" element={<TopicPage setRightMargin={setRightMargin} />} />
             <Route
               path="/new"
@@ -85,6 +110,11 @@ export default function App() {
               }
             />
             <Route path="/topics" element={<AllTopics />} />
+            <Route path="/all" element={<AllTopics />} />
+            <Route path="/seminars" element={<SeminarsPage />} />
+            <Route path="/papers" element={<PapersPage />} />
+            <Route path="/contribute" element={<ContributePage />} />
+            <Route path="/donate" element={<DonatePage />} />
             <Route path="/recent" element={<RecentChanges />} />
             <Route path="/tag/:tag" element={<TagPage />} />
             <Route path="/login" element={<Login />} />
@@ -94,6 +124,7 @@ export default function App() {
         </Layout>
 
         <SearchPalette isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+        <ClassicPopupNotice isOpen={isNoticeOpen} onClose={handleCloseNotice} />
       </AppearanceProvider>
     </QueryClientProvider>
   );

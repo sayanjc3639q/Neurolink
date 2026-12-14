@@ -27,9 +27,10 @@ interface LayoutProps {
   children: React.ReactNode;
   rightMargin?: React.ReactNode;
   onOpenSearch: () => void;
+  onOpenNotice?: () => void;
 }
 
-export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
+export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: LayoutProps) {
   const { user, isOwner, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -76,14 +77,18 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
         {/* Top Utility Strip */}
         <div className="bg-margin/70 border-b border-rule px-4 py-1 text-[11px]">
           <div className="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center space-x-2 text-biro">
+            <div className="flex flex-wrap items-center space-x-2 text-biro">
               <Link to="/" className="underline hover:text-[#CC0000]">Main Page</Link>
               <span className="text-pencil">|</span>
-              <Link to="/topics" className="underline hover:text-[#CC0000]">All Articles (A-Z)</Link>
+              <Link to="/all" className="underline hover:text-[#CC0000]">All Articles (A-Z)</Link>
               <span className="text-pencil">|</span>
-              <button type="button" onClick={handleRandomTopic} className="underline hover:text-[#CC0000]">
-                Random Article
-              </button>
+              <Link to="/seminars" className="underline hover:text-[#CC0000]">Seminars</Link>
+              <span className="text-pencil">|</span>
+              <Link to="/papers" className="underline hover:text-[#CC0000]">Papers</Link>
+              <span className="text-pencil">|</span>
+              <Link to="/contribute" className="underline hover:text-[#CC0000]">Contribute</Link>
+              <span className="text-pencil">|</span>
+              <Link to="/donate" className="underline hover:text-[#CC0000]">Donate</Link>
               {isOwner && (
                 <>
                   <span className="text-pencil">|</span>
@@ -95,6 +100,18 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
             </div>
 
             <div className="flex items-center space-x-2.5 text-[11px]">
+              {onOpenNotice && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenNotice}
+                    className="underline font-bold text-[#CC0000] hover:text-[#0000CC]"
+                  >
+                    [Notices (2)]
+                  </button>
+                  <span className="text-pencil">|</span>
+                </>
+              )}
               <FreeTranslator />
               <span className="text-pencil">|</span>
               <div className="relative">
@@ -212,7 +229,28 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
                 <span className="font-semibold text-ink capitalize">{currentSlug.replace(/-/g, ' ')}</span>
               </>
             ) : (
-              <span className="font-semibold text-ink">{location.pathname.replace('/', '')}</span>
+              <span className="font-semibold text-ink capitalize">{location.pathname.replace('/', '')}</span>
+            )}
+          </div>
+        </div>
+
+        {/* Classic Pale-Yellow Bulletin Notice Strip */}
+        <div className="bg-[#FFFFCC] border-t border-[#CC9900] px-4 py-1 text-[11px] text-[#111111]">
+          <div className="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong className="text-[#CC0000]">[BULLETIN]</strong> Winter Colloquium 1999/2026 Proceedings Now Indexed &bull; Submit your systems engineering monographs via the{' '}
+              <Link to="/contribute" className="underline text-[#0000CC] hover:text-[#CC0000]">
+                Contribute Portal
+              </Link>.
+            </span>
+            {onOpenNotice && (
+              <button
+                type="button"
+                onClick={onOpenNotice}
+                className="underline font-bold text-[#0000CC] hover:text-[#CC0000] shrink-0"
+              >
+                [Read Notice]
+              </button>
             )}
           </div>
         </div>
@@ -320,11 +358,23 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
               <Link to="/" className="underline text-biro hover:text-[#CC0000]">
                 • Main Page
               </Link>
-              <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">
+              <Link to="/all" className="underline text-biro hover:text-[#CC0000]">
                 • All articles (A–Z)
               </Link>
-              <Link to="/recent" className="underline text-biro hover:text-[#CC0000]">
-                • Recent changes
+              <Link to="/seminars" className="underline text-biro hover:text-[#CC0000] flex items-center justify-between">
+                <span>• Seminars &amp; Colloquia</span>
+                <span className="bg-[#FFFFCC] border border-[#CC9900] text-[#CC0000] font-bold text-[9px] px-1 no-underline">
+                  NEW!
+                </span>
+              </Link>
+              <Link to="/papers" className="underline text-biro hover:text-[#CC0000]">
+                • Research Papers &amp; RFCs
+              </Link>
+              <Link to="/contribute" className="underline text-biro hover:text-[#CC0000]">
+                • Contribute a Note / Paper
+              </Link>
+              <Link to="/donate" className="underline text-biro hover:text-[#CC0000]">
+                • Support &amp; Donate
               </Link>
               <button
                 type="button"
