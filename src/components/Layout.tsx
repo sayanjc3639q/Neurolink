@@ -409,7 +409,7 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
               </button>
               {isOwner && (
                 <Link to="/new" className="underline font-bold text-[#CC0000]">
-                  • + Create article
+                  • Create article
                 </Link>
               )}
             </nav>
