@@ -248,6 +248,11 @@ function formatInline(text: string): string {
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   // Italic (*text*)
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  // Markdown images ![alt](url) or ![alt](url "title")
+  out = out.replace(
+    /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+&quot;([^&]+)&quot;)?\)/g,
+    '<img src="$2" alt="$1" title="$3" />'
+  );
   // External Markdown links [label](url)
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 

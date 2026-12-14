@@ -35,15 +35,15 @@ export function PromptLibraryPanel({
 
   // Type-specific intent & mental model guidance
   const typeGuidanceMap: Record<TopicType, string> = {
-    note: 'Deep textbook explanation of a single concept, data structure, protocol, or theoretical algorithm.',
-    comparison: 'Rigorous side-by-side evaluation of two or more competing technologies or architectural approaches with clear trade-off boundaries.',
-    review: 'Comprehensive real-world technical assessment of a framework, toolchain, or combined technology stack.',
-    blog: 'Narrative-driven, opinionated engineering essay breaking down an architectural paradigm or hard-won system lesson.',
-    challenge: 'Real-world production engineering challenge (high scale, latency limits, failovers, and cascading outage post-mortems).',
+    note: 'Deep textbook explanation of a single concept, data structure, protocol, or theoretical algorithm—balancing a clear high-level overview with deep internal mechanics and related concepts.',
+    comparison: 'Rigorous side-by-side evaluation of two or more competing technologies or architectural approaches with clear trade-off matrices, benchmarks/complexity, and decision boundaries.',
+    review: 'Comprehensive real-world technical assessment of a framework, toolchain, or technology stack—covering ergonomics, production readiness, ecosystem maturity, and hidden gotchas.',
+    blog: 'Narrative-driven, opinionated engineering essay breaking down an architectural paradigm, real-world migration, or hard-won system lesson with clear mental models.',
+    challenge: 'Real-world production engineering design challenge—covering operational scale, latency SLAs, component topology, failure domains, mitigations, and post-mortem trade-offs.',
   };
 
   const generatedPrompt = promptScope === 'main'
-    ? `You are an expert technical writer and computer science educator. Write an exhaustive, accurate, textbook-quality study-note topic for a Wikipedia-style technical wiki called “Neurolink”.
+    ? `You are an expert technical writer and computer science educator. Output an ENTIRE, ready-to-import Markdown (.md) file for a Wikipedia-style technical wiki called “Neurolink”.
 
 SCOPE LEVEL: MAIN TOPIC (EXHAUSTIVE & MACRO-SYSTEM OVERVIEW)
 Target: Comprehensive high-level subject (e.g. Git, Relational Databases, TCP/IP, Distributed Consensus).
@@ -63,6 +63,7 @@ Audience: an intermediate developer building an enduring mental model. Define ev
    - Use H2 (## Section Name) for major sections; these generate the table of contents. Use H3 (### Sub-concept) for deeper breakdowns.
    - INTERLINKING: link related concepts, prerequisites, alternatives and related technologies with [[Topic Title]] syntax (e.g. "implemented using [[Binary Search]]", "measured in [[Big-O Notation]]"). Use canonical Wikipedia-style titles. Aim for 20+ distinct links, one link per term per section. No links inside code blocks or headings.
    - MERMAID DIAGRAM: include at least one informative diagram in a \`\`\`mermaid code block (architecture, sequence, flowchart, state, or memory layout). Valid Mermaid syntax only, each with a one-line lead-in sentence. Add more if different aspects need different diagram types.
+   - RELEVANT IMAGES: include 1 to 2 relevant, verified public image URLs using standard Markdown syntax \`![Descriptive Alt Text](https://...)\` (e.g. Wikimedia Commons diagrams, official architecture illustrations) so they render directly as images inside the article. Only use real, directly fetchable image URLs.
    - COMPARISON TABLE: include at least one Markdown table comparing complexities, trade-offs, operations, or alternatives. Add a second table if there is another meaningful axis.
    - CODE SNIPPET: provide a clean, annotated, correct, runnable, minimal example in a fenced code block with the language specified (e.g. \`\`\`python or \`\`\`typescript). Comments explain why, not only what. Show example output where useful.
    - HIGHLIGHTS: bold key definitions and use <mark>important takeaway</mark> for crucial invariants, rules or properties.
@@ -137,6 +138,7 @@ CONTENT TYPE: ${selectedType.toUpperCase()} (FOCUSED SUB-TOPIC)
      * ## Further Reading (RFC/specification section or source file reference).
    - INTERLINKING: link to the parent system (e.g. [[Git]]) and sibling sub-topics (e.g. [[Git Tree]], [[Git Commit]]) with [[Topic Title]] syntax. Aim for 8-12 accurate wiki-links.
    - MERMAID DIAGRAM: include one focused diagram (memory layout, state transition, or relationship with parent/sibling nodes).
+   - RELEVANT IMAGES: if helpful, include a verified public image URL using \`![Descriptive Alt Text](https://...)\` so it renders directly as an image.
    - CODE SNIPPET / INSPECTION EXAMPLE: runnable code or low-level inspection command (e.g. git cat-file -p, hexdump, struct definition).
    - HIGHLIGHTS: use <mark>invariant rule</mark> for crucial guarantees.
    - TONE: Crisp, precise technical reference. Zero fluff.
