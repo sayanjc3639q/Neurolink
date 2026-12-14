@@ -370,7 +370,7 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
       </div>
 
       {/* 2. Main Classic Yahoo! 3-Column Portal Grid */}
-      <div className="flex-1 flex w-full max-w-[1220px] mx-auto px-2 sm:px-4 py-4 gap-4 items-start">
+      <div className="flex-1 flex w-full max-w-[1440px] mx-auto px-2 sm:px-4 py-4 gap-4 items-start">
         {/* Left Column: Directory & Reading Trail Portlets (Sticky) */}
         <aside className="hidden md:flex flex-col w-[200px] shrink-0 space-y-4 text-xs sticky top-[154px] max-h-[calc(100vh-166px)] overflow-y-auto">
           {/* Module 1: DIRECTORY */}

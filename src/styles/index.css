@@ -255,7 +255,7 @@ mark,
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink);
-  max-width: 78ch;
+  max-width: none;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
