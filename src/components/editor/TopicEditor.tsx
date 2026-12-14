@@ -84,6 +84,7 @@ export function TopicEditor({
   const [aiError, setAiError] = useState<string | null>(null);
   const [editorMode, setEditorMode] = useState<'manual' | 'markdown'>('manual');
   const [rawMarkdownInput, setRawMarkdownInput] = useState('');
+  const [showPromptAssistant, setShowPromptAssistant] = useState(true);
   const [diagramPreviewCode, setDiagramPreviewCode] = useState(`graph TD
     Client[Client / Browser] -->|HTTP / TLS| CDN[Edge CDN / Proxy]
     CDN -->|Route| AppServer[App Server]
@@ -104,21 +105,29 @@ export function TopicEditor({
   // Mount the Prompt Library in the right margin rail
   useEffect(() => {
     if (setRightMargin) {
-      setRightMargin(
-        <PromptLibraryPanel
-          currentTitle={title}
-          topicType={topicType}
-          onApplyPromptToAi={(promptTopic) => {
-            setAiPrompt(promptTopic || title);
-            setShowAiModal(true);
-          }}
-        />
-      );
+      if (showPromptAssistant) {
+        setRightMargin(
+          <PromptLibraryPanel
+            currentTitle={title}
+            topicType={topicType}
+            onTopicTypeChange={(t) => {
+              setTopicType(t);
+              setSaveStatus('unsaved');
+            }}
+            onApplyPromptToAi={(promptTopic) => {
+              setAiPrompt(promptTopic || title);
+              setShowAiModal(true);
+            }}
+          />
+        );
+      } else {
+        setRightMargin(null);
+      }
     }
     return () => {
       if (setRightMargin) setRightMargin(null);
     };
-  }, [setRightMargin, title, topicType]);
+  }, [setRightMargin, title, topicType, showPromptAssistant]);
 
   const editor = useEditor({
     extensions: [
@@ -548,12 +557,36 @@ export function TopicEditor({
           </div>
         </div>
         <div className="flex items-center space-x-3">
-          {saveStatus === 'saving' && <span>Saving...</span>}
-          {saveStatus === 'draft' && (
-            <span>Draft saved at {lastDraftTime || 'recently'}</span>
+          {setRightMargin && (
+            <button
+              type="button"
+              onClick={() => setShowPromptAssistant((prev) => !prev)}
+              className="hidden lg:inline-flex items-center px-2 py-1 text-[11px] font-medium border border-rule bg-paper hover:border-biro text-pencil hover:text-biro rounded-xs transition-colors"
+            >
+              {showPromptAssistant ? 'Hide Prompt Assistant' : 'Show Prompt Assistant'}
+            </button>
           )}
-          {saveStatus === 'unsaved' && <span className="text-pencil font-medium">Unsaved changes</span>}
-          {saveStatus === 'saved' && <span className="text-ink">All changes saved</span>}
+          <div className="flex items-center space-x-1.5 text-[11px]">
+            {saveStatus === 'saving' && <span>Saving...</span>}
+            {saveStatus === 'draft' && (
+              <span>Draft saved at {lastDraftTime || 'recently'}</span>
+            )}
+            {saveStatus === 'unsaved' && <span className="text-amber-600 dark:text-amber-400 font-medium">Unsaved changes</span>}
+            {saveStatus === 'saved' && (
+              <span className="text-ink flex items-center gap-1">
+                <span className="text-emerald-600 dark:text-emerald-400">✓</span>
+                <span>All changes saved</span>
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={handleManualSave}
+            disabled={isSaving}
+            className="bg-biro text-white text-xs font-semibold px-3.5 py-1.5 rounded-xs hover:opacity-90 disabled:opacity-50 transition-opacity shadow-2xs"
+          >
+            {isSaving ? 'Saving...' : 'Save Article'}
+          </button>
         </div>
       </div>
 
@@ -608,71 +641,8 @@ export function TopicEditor({
         </div>
       )}
 
-      {/* Title Field */}
+      {/* Title & Slug */}
       <div className="mb-4">
-        {/* Document Type Selector & Quick Templates */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-rule/50 text-xs text-pencil">
-          <div className="flex items-center space-x-2">
-            <span className="font-semibold text-ink">Topic Type:</span>
-            <select
-              value={topicType}
-              onChange={(e) => setTopicType(e.target.value as any)}
-              className="bg-margin border border-rule px-2 py-0.5 text-xs text-ink focus:outline-none"
-            >
-              <option value="note">Study Note (Standard)</option>
-              <option value="comparison">Technology Comparison</option>
-              <option value="review">Technology Review</option>
-              <option value="blog">Technical Blog / Essay</option>
-              <option value="challenge">Real Life Design Challenge</option>
-            </select>
-          </div>
-
-          <div className="flex items-center space-x-1.5 text-[11px]">
-            <button
-              type="button"
-              onClick={() => setShowAiModal(true)}
-              className="bg-marker text-marker-text px-2 py-0.5 font-semibold border border-rule hover:opacity-90 flex items-center gap-1"
-              title="Generate complete topic with DeepSeek AI"
-            >
-              <span>✦</span>
-              <span>DeepSeek AI</span>
-            </button>
-            <span className="text-rule">|</span>
-            <span className="text-pencil select-none">Templates:</span>
-            <button
-              type="button"
-              onClick={() => applyTemplate('challenge')}
-              className="hover:text-biro underline"
-            >
-              Design Challenge
-            </button>
-            <span className="text-rule">|</span>
-            <button
-              type="button"
-              onClick={() => applyTemplate('comparison')}
-              className="hover:text-biro underline"
-            >
-              Comparison
-            </button>
-            <span className="text-rule">|</span>
-            <button
-              type="button"
-              onClick={() => applyTemplate('review')}
-              className="hover:text-biro underline"
-            >
-              Review
-            </button>
-            <span className="text-rule">|</span>
-            <button
-              type="button"
-              onClick={() => applyTemplate('blog')}
-              className="hover:text-biro underline"
-            >
-              Blog
-            </button>
-          </div>
-        </div>
-
         <input
           type="text"
           value={title}
@@ -682,12 +652,12 @@ export function TopicEditor({
           }}
           placeholder="Topic title..."
           maxLength={150}
-          className="w-full font-serif font-semibold text-2xl sm:text-3xl text-ink bg-transparent border-b border-rule pb-2 placeholder:text-pencil focus:outline-none"
+          className="w-full font-sans font-bold text-[28px] leading-tight text-ink bg-transparent border-b border-rule focus:border-biro pb-2 placeholder:text-pencil/60 focus:outline-none transition-colors"
         />
-        
-        {/* Categorization & Slug Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-pencil">
-          <div className="flex items-center space-x-2">
+
+        {/* Slug Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-1.5 text-xs text-pencil">
+          <div className="flex items-center space-x-1.5">
             <span>Slug: /t/</span>
             {isEditing ? (
               <span className="font-mono text-ink">{slug}</span>
@@ -701,13 +671,12 @@ export function TopicEditor({
                   setSaveStatus('unsaved');
                 }}
                 placeholder="topic-slug"
-                className="font-mono bg-margin px-1.5 py-0.5 border border-rule text-ink text-xs focus:outline-none"
+                className="font-mono bg-margin/60 px-1.5 py-0.5 border border-rule focus:border-biro text-ink text-xs focus:outline-none rounded-xs"
               />
             )}
           </div>
 
-          {/* Checkbox: Ignore leading non-alphanumeric symbols rule */}
-          <label className="inline-flex items-center space-x-1.5 cursor-pointer text-pencil hover:text-ink select-none">
+          <label className="inline-flex items-center space-x-1.5 cursor-pointer text-pencil hover:text-ink select-none text-[11px]">
             <input
               type="checkbox"
               checked={!ignorePrefixSorting}
@@ -715,7 +684,7 @@ export function TopicEditor({
                 setIgnorePrefixSorting(!e.target.checked);
                 setSaveStatus('unsaved');
               }}
-              className="accent-ink rounded"
+              className="accent-biro rounded"
             />
             <span title="If checked, titles starting with symbols like _ or # are categorized under the letter immediately following">
               Categorize by immediate letter if title begins with symbol
@@ -724,11 +693,64 @@ export function TopicEditor({
         </div>
       </div>
 
-      {/* Summary Field */}
-      <div className="mb-4">
-        <label className="block text-xs font-sans text-pencil mb-1">
-          Summary (max 280 characters)
-        </label>
+      {/* Compact 2-Column Metadata Grid (Topic Type & Tags) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 p-3 bg-margin/30 border border-rule rounded-xs">
+        <div>
+          <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
+            Topic Type
+          </label>
+          <select
+            value={topicType}
+            onChange={(e) => {
+              setTopicType(e.target.value as any);
+              setSaveStatus('unsaved');
+            }}
+            className="w-full bg-paper border border-rule focus:border-biro px-2.5 py-1.5 text-xs text-ink focus:outline-none rounded-xs"
+          >
+            <option value="note">Study Note (Standard)</option>
+            <option value="comparison">Technology Comparison</option>
+            <option value="review">Technology Review</option>
+            <option value="blog">Technical Blog / Essay</option>
+            <option value="challenge">Real Life Design Challenge</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
+            Tags (press Enter or comma)
+          </label>
+          <div className="flex flex-wrap items-center gap-1.5 border border-rule focus-within:border-biro px-2 py-1 bg-paper rounded-xs min-h-[30px]">
+            {tags.map((t) => (
+              <span
+                key={t}
+                className="inline-flex items-center text-[11px] bg-margin text-ink border border-rule px-1.5 py-0.5 rounded-xs"
+              >
+                {t}
+                <button
+                  type="button"
+                  onClick={() => removeTag(t)}
+                  className="ml-1 text-pencil hover:text-redline focus:outline-none"
+                >
+                  &times;
+                </button>
+              </span>
+            ))}
+            {tags.length < 20 && (
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagKeyDown}
+                placeholder={tags.length === 0 ? 'e.g. algorithms, searching' : 'add tag...'}
+                className="flex-1 min-w-[100px] bg-transparent text-xs text-ink placeholder:text-pencil focus:outline-none"
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Sleek 2-Row Summary Field with integrated counter */}
+      <div className="mb-4 relative">
         <textarea
           value={summary}
           onChange={(e) => {
@@ -737,42 +759,12 @@ export function TopicEditor({
           }}
           maxLength={280}
           rows={2}
-          placeholder="1–2 sentence overview..."
-          className="w-full bg-paper border border-rule p-2.5 text-sm font-serif italic text-ink placeholder:text-pencil focus:outline-none"
+          placeholder="Summary (1–2 sentence overview, max 280 characters)..."
+          className="w-full bg-paper border border-rule focus:border-biro p-2.5 pr-16 text-sm font-sans text-ink placeholder:text-pencil/70 focus:outline-none rounded-xs resize-none"
         />
-        <div className="text-right text-[11px] text-pencil">{summary.length} / 280</div>
-      </div>
-
-      {/* Tags Input */}
-      <div className="mb-6">
-        <label className="block text-xs font-sans text-pencil mb-1">Tags (press Enter or comma)</label>
-        <div className="flex flex-wrap items-center gap-2 border border-rule p-2 bg-paper">
-          {tags.map((t) => (
-            <span
-              key={t}
-              className="inline-flex items-center text-xs text-pencil border-b border-rule py-0.5"
-            >
-              {t}
-              <button
-                type="button"
-                onClick={() => removeTag(t)}
-                className="ml-1.5 text-pencil hover:text-ink focus:outline-none"
-              >
-                &times;
-              </button>
-            </span>
-          ))}
-          {tags.length < 20 && (
-            <input
-              type="text"
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={handleTagKeyDown}
-              placeholder={tags.length === 0 ? 'e.g. algorithms, searching' : 'add tag...'}
-              className="flex-1 min-w-[120px] bg-transparent text-xs text-ink placeholder:text-pencil focus:outline-none"
-            />
-          )}
-        </div>
+        <span className="absolute bottom-2 right-2.5 text-[10px] font-mono text-pencil pointer-events-none">
+          {summary.length} / 280
+        </span>
       </div>
 
       {/* Toolbar with Diagram Support - Sticky directly under 52px navbar */}
@@ -788,7 +780,7 @@ export function TopicEditor({
       </div>
 
       {/* Editor Content Area */}
-      <div className="min-h-[300px] border border-rule bg-paper p-4 prose-wiki relative">
+      <div className="min-h-[420px] border border-rule bg-paper p-5 prose-wiki max-w-[78ch] leading-[1.65] relative rounded-xs">
         <EditorContent editor={editor} />
         <SelectionLinkModal editor={editor} />
       </div>

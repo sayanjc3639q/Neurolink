@@ -109,21 +109,17 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onClick={onOpenSearch}
-              placeholder="Search Neurolink (Ctrl+K or /)"
-              className="w-full bg-paper border border-rule hover:border-pencil focus:border-biro pl-9 pr-14 py-1.5 text-xs text-ink placeholder:text-pencil rounded-xs focus:outline-none transition-colors"
+              placeholder="Search Neurolink..."
+              className="w-full bg-paper border border-rule hover:border-pencil focus:border-biro pl-9 pr-16 py-1.5 text-[13px] text-ink placeholder:text-pencil rounded-xs focus:outline-none transition-colors"
             />
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              className="absolute right-1 px-3 py-0.5 bg-biro text-white hover:opacity-90 text-[11px] font-semibold rounded-xs transition-opacity shadow-2xs"
-            >
-              Search
-            </button>
+            <kbd className="absolute right-2 px-1.5 py-0.5 bg-margin border border-rule text-pencil text-[10px] font-mono rounded-xs pointer-events-none select-none">
+              Ctrl+K
+            </kbd>
           </div>
         </form>
 
         {/* Right Section: Free Translation, Appearance toggle & User Auth */}
-        <div className="flex items-center space-x-3 text-xs">
+        <div className="flex items-center space-x-3 text-[13px]">
           {/* Free Web Translator */}
           <FreeTranslator />
 
@@ -279,7 +275,7 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
       {/* 2. Main Wikipedia 3-Column Grid */}
       <div className="flex-1 flex w-full mx-auto justify-between">
         {/* Left Yahoo-Era Directory Navigation Sidebar */}
-        <aside className="hidden md:flex flex-col w-[210px] shrink-0 border-r border-rule bg-margin/40 min-h-[calc(100vh-52px)] p-3 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto text-xs">
+        <aside className="hidden md:flex flex-col w-[220px] shrink-0 border-r border-rule bg-margin/40 min-h-[calc(100vh-52px)] p-3 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto text-xs">
           <div className="bg-biro text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-t-xs mb-2">
             Directory
           </div>
@@ -341,13 +337,17 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
           </div>
 
           {/* Left Footer Info */}
-          <div className="pt-4 border-t border-rule mt-auto text-[11px] text-pencil">
+          <div className="pt-3 border-t border-rule mt-auto text-[11px] text-pencil">
             {isOwner ? (
-              <Link to="/profile" className="text-biro hover:underline block">
-                Owner session
+              <Link to="/profile" className="flex items-center space-x-2 text-biro hover:underline py-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span className="font-medium">Owner session</span>
               </Link>
             ) : (
-              <span>Public reader mode</span>
+              <span className="flex items-center space-x-2 py-1">
+                <span className="w-2 h-2 rounded-full bg-pencil/40 shrink-0" />
+                <span>Public reader mode</span>
+              </span>
             )}
           </div>
         </aside>
@@ -397,9 +397,9 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
           </div>
         </main>
 
-        {/* Right Margin: Table of Contents & Backlinks (when available) */}
+        {/* Right Margin: Table of Contents, Backlinks, or Prompt Library */}
         {rightMargin ? (
-          <aside className="hidden lg:block w-[240px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-52px)] p-4 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto">
+          <aside className="hidden lg:block w-[290px] shrink-0 border-l border-rule bg-paper min-h-[calc(100vh-52px)] p-4 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto">
             {rightMargin}
           </aside>
         ) : null}

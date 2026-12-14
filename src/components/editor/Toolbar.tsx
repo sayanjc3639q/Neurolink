@@ -251,46 +251,30 @@ export function Toolbar({
         className="px-2 py-1 text-biro font-medium hover:bg-margin transition-colors"
         title="Insert topic link ([[)"
       >
-        Topic link
+        Topic link [[
       </button>
 
-      <div className="w-[1px] h-4 bg-rule mx-1" />
-
-      {/* Undo / Redo */}
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().undo().run()}
-        disabled={!editor.can().undo()}
-        className="px-2 py-1 text-pencil hover:text-ink disabled:opacity-30"
-        title="Undo"
-      >
-        Undo
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().redo().run()}
-        disabled={!editor.can().redo()}
-        className="px-2 py-1 text-pencil hover:text-ink disabled:opacity-30"
-        title="Redo"
-      >
-        Redo
-      </button>
-
-      {/* Floating/Sticky Quick Save Button */}
-      {onSave && (
-        <>
-          <div className="w-[1px] h-4 bg-rule mx-1" />
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={isSaving}
-            className="ml-auto px-3 py-1 bg-ink text-paper font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center gap-1 shadow-xs"
-            title="Save topic without scrolling (Ctrl+S)"
-          >
-            <span>{isSaving ? 'Saving...' : 'Save'}</span>
-          </button>
-        </>
-      )}
+      {/* Undo / Redo aligned to right edge */}
+      <div className="ml-auto flex items-center gap-0.5 pl-2 border-l border-rule">
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().undo().run()}
+          disabled={!editor.can().undo()}
+          className="px-2 py-1 text-pencil hover:text-ink disabled:opacity-30"
+          title="Undo"
+        >
+          Undo
+        </button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().redo().run()}
+          disabled={!editor.can().redo()}
+          className="px-2 py-1 text-pencil hover:text-ink disabled:opacity-30"
+          title="Redo"
+        >
+          Redo
+        </button>
+      </div>
     </div>
   );
 }

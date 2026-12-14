@@ -1,22 +1,35 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Copy, Check, Sparkles, Sliders } from 'lucide-react';
 import { TopicType } from '../../lib/types';
 
 interface PromptLibraryPanelProps {
   currentTitle?: string;
   topicType?: TopicType;
+  onTopicTypeChange?: (type: TopicType) => void;
   onApplyPromptToAi?: (promptText: string) => void;
 }
 
 export function PromptLibraryPanel({
   currentTitle = '',
   topicType = 'note',
+  onTopicTypeChange,
   onApplyPromptToAi,
 }: PromptLibraryPanelProps) {
   const [selectedType, setSelectedType] = useState<TopicType>(topicType || 'note');
   const [promptScope, setPromptScope] = useState<'main' | 'sub'>('main');
   const [customTopic, setCustomTopic] = useState<string>(currentTitle || '');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (topicType) {
+      setSelectedType(topicType);
+    }
+  }, [topicType]);
+
+  const handleSelectType = (type: TopicType) => {
+    setSelectedType(type);
+    onTopicTypeChange?.(type);
+  };
 
   const topicName = (customTopic.trim() || currentTitle.trim() || '[INSERT YOUR TOPIC HERE]');
 
@@ -243,7 +256,7 @@ Before answering, silently verify: summary under 240 chars; 3-5 focused H2 headi
             <button
               key={type}
               type="button"
-              onClick={() => setSelectedType(type)}
+              onClick={() => handleSelectType(type)}
               className={`p-1.5 text-left border rounded-xs transition-colors ${
                 selectedType === type
                   ? 'bg-ink text-paper border-ink font-semibold'
@@ -262,21 +275,35 @@ Before answering, silently verify: summary under 240 chars; 3-5 focused H2 headi
         </div>
       </div>
 
-      {/* Copy Prompt Action */}
-      <div className="pt-2">
+      {/* Live Preview Box (above action buttons) */}
+      <div className="space-y-1.5 pt-1">
+        <div className="flex items-center justify-between text-[11px] text-pencil">
+          <span className="flex items-center gap-1 font-mono uppercase">
+            <Sliders className="w-3 h-3" />
+            <span>Prompt Structure</span>
+          </span>
+          <span className="font-mono">~{generatedPrompt.length} chars</span>
+        </div>
+        <div className="max-h-[140px] overflow-y-auto p-2.5 bg-margin/50 border border-rule font-mono text-[10px] text-pencil leading-relaxed whitespace-pre-wrap select-all rounded-xs">
+          {generatedPrompt}
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="pt-1 space-y-2">
         <button
           type="button"
           onClick={handleCopy}
-          className="w-full flex items-center justify-center space-x-2 py-2 px-3 bg-ink text-paper font-medium rounded-xs hover:opacity-90 transition-opacity"
+          className="w-full flex items-center justify-center space-x-2 py-2 px-3 bg-paper border border-rule hover:border-biro text-ink font-medium rounded-xs transition-colors"
         >
           {copied ? (
             <>
-              <Check className="w-4 h-4 text-marker-text" />
+              <Check className="w-4 h-4 text-biro" />
               <span>Prompt Copied to Clipboard!</span>
             </>
           ) : (
             <>
-              <Copy className="w-4 h-4" />
+              <Copy className="w-4 h-4 text-pencil" />
               <span>Copy Complete Prompt</span>
             </>
           )}
@@ -286,26 +313,12 @@ Before answering, silently verify: summary under 240 chars; 3-5 focused H2 headi
           <button
             type="button"
             onClick={() => onApplyPromptToAi(customTopic || currentTitle)}
-            className="w-full mt-2 flex items-center justify-center space-x-1.5 py-1.5 px-3 bg-marker text-marker-text font-semibold border border-rule hover:opacity-90 rounded-xs transition-opacity"
+            className="w-full flex items-center justify-center space-x-1.5 py-2 px-3 bg-biro text-white font-semibold hover:opacity-90 rounded-xs transition-opacity shadow-2xs"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Generate directly with DeepSeek</span>
           </button>
         )}
-      </div>
-
-      {/* Live Preview Box */}
-      <div className="space-y-1.5 pt-1">
-        <div className="flex items-center justify-between text-[11px] text-pencil">
-          <span className="flex items-center gap-1 font-mono uppercase">
-            <Sliders className="w-3 h-3" />
-            <span>Prompt Structure</span>
-          </span>
-          <span className="font-mono">~{generatedPrompt.length} chars</span>
-        </div>
-        <div className="max-h-[220px] overflow-y-auto p-2 bg-margin/50 border border-rule font-mono text-[10px] text-pencil leading-relaxed whitespace-pre-wrap select-all rounded-xs">
-          {generatedPrompt}
-        </div>
       </div>
     </div>
   );
