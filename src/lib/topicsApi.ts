@@ -19,6 +19,7 @@ import {
 import { db } from './firebase';
 import { Topic, SearchIndexDoc, MetaSearchIndexVersion, WriterRecord } from './types';
 import { updateLocalIndexDoc, removeLocalIndexDoc } from './searchIndex';
+import { getSeedTopic, getSeedChildren } from '../data/hierarchicalTopicsSeed';
 
 const TOPICS_COLLECTION = 'topics';
 const META_COLLECTION = 'meta';
@@ -72,11 +73,49 @@ export async function fetchSearchIndexDocumentsSince(lastSyncMillis: number): Pr
   });
 }
 
-export async function getTopic(slug: string): Promise<Topic | null> {
+export async function getTopic(slug: string, parentSlug?: string): Promise<Topic | null> {
   const docRef = doc(db, TOPICS_COLLECTION, slug);
   const snap = await getDoc(docRef);
-  if (!snap.exists()) return null;
-  return snap.data() as Topic;
+  if (snap.exists()) {
+    return snap.data() as Topic;
+  }
+  return getSeedTopic(slug, parentSlug);
+}
+
+export async function getChildTopics(parentSlug: string): Promise<Topic[]> {
+  const q = query(
+    collection(db, TOPICS_COLLECTION),
+    where('parentSlug', '==', parentSlug)
+  );
+  const snap = await getDocs(q);
+  const dbChildren = snap.docs.map((d) => d.data() as Topic);
+  const seedChildren = getSeedChildren(parentSlug);
+
+  const mergedMap = new Map<string, Topic>();
+  for (const s of seedChildren) mergedMap.set(s.slug, s);
+  for (const d of dbChildren) mergedMap.set(d.slug, d);
+
+  return Array.from(mergedMap.values()).sort(
+    (a, b) => (a.orderIndex ?? 999) - (b.orderIndex ?? 999) || a.title.localeCompare(b.title)
+  );
+}
+
+export async function wouldCreateCycle(slug: string, candidateParentSlug: string | null | undefined): Promise<boolean> {
+  if (!candidateParentSlug) return false;
+  if (candidateParentSlug === slug) return true;
+
+  const visited = new Set<string>([slug]);
+  let current: string | null | undefined = candidateParentSlug;
+  let depth = 0;
+
+  while (current && depth < 15) {
+    if (visited.has(current)) return true;
+    visited.add(current);
+    const parentTopic = await getTopic(current);
+    current = parentTopic?.parentSlug;
+    depth++;
+  }
+  return false;
 }
 
 export async function saveTopic(
@@ -115,6 +154,7 @@ export async function saveTopic(
     title: topicData.title,
     summary: topicData.summary,
     tags: topicData.tags,
+    parentSlug: topicData.parentSlug ?? null,
     contentText: topicData.contentText.slice(0, 5000),
     updatedAt: Date.now(),
   });

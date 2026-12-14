@@ -22,6 +22,7 @@ import { titleToSlug, isValidSlug } from '../../lib/slug';
 import { extractLinksAndMetadata } from '../../lib/extractLinks';
 import { getAllIndexedTopics } from '../../lib/searchIndex';
 import { Topic } from '../../lib/types';
+import { wouldCreateCycle } from '../../lib/topicsApi';
 import { parseFullMarkdownTopic } from '../../lib/markdownParser';
 
 import { PromptLibraryPanel } from './PromptLibraryPanel';
@@ -41,6 +42,8 @@ interface TopicEditorProps {
     outgoingLinks: string[];
     tags: string[];
     topicType?: 'note' | 'comparison' | 'review' | 'blog' | 'challenge';
+    parentSlug?: string | null;
+    orderIndex?: number;
     ignorePrefixSorting?: boolean;
   }) => Promise<void>;
   onDelete?: () => Promise<void>;
@@ -65,6 +68,8 @@ export function TopicEditor({
   const [topicType, setTopicType] = useState<'note' | 'comparison' | 'review' | 'blog' | 'challenge'>(
     initialTopic?.topicType || 'note'
   );
+  const [parentSlug, setParentSlug] = useState<string>(initialTopic?.parentSlug || '');
+  const [orderIndex, setOrderIndex] = useState<number>(initialTopic?.orderIndex ?? 0);
   const [ignorePrefixSorting, setIgnorePrefixSorting] = useState<boolean>(
     initialTopic?.ignorePrefixSorting ?? false
   );
@@ -285,6 +290,14 @@ export function TopicEditor({
     }
     if (!editor) return;
 
+    if (parentSlug.trim()) {
+      const hasCycle = await wouldCreateCycle(slug, parentSlug.trim());
+      if (hasCycle) {
+        alert('Circular parent-child relationship detected. A topic cannot be its own parent or ancestor.');
+        return;
+      }
+    }
+
     setSaveStatus('saving');
     const contentJson = JSON.stringify(editor.getJSON());
     const { outgoingLinks, headings, contentText } = extractLinksAndMetadata(editor.getJSON());
@@ -300,6 +313,8 @@ export function TopicEditor({
         outgoingLinks,
         tags,
         topicType,
+        parentSlug: parentSlug.trim() || null,
+        orderIndex: Number.isFinite(orderIndex) ? orderIndex : 0,
         ignorePrefixSorting,
         ...(initialTopic?.authorUid ? { authorUid: initialTopic.authorUid } : {}),
         ...(initialTopic?.authorEmail ? { authorEmail: initialTopic.authorEmail } : {}),
@@ -693,7 +708,7 @@ export function TopicEditor({
         </div>
       </div>
 
-      {/* Compact 2-Column Metadata Grid (Topic Type & Tags) */}
+      {/* Compact 2-Column Metadata Grid (Topic Type, Parent Hub & Tags) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 p-3 bg-margin/30 border border-rule rounded-xs">
         <div>
           <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
@@ -715,7 +730,47 @@ export function TopicEditor({
           </select>
         </div>
 
-        <div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="col-span-2">
+            <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
+              Parent Topic (Optional)
+            </label>
+            <select
+              value={parentSlug}
+              onChange={(e) => {
+                setParentSlug(e.target.value);
+                setSaveStatus('unsaved');
+              }}
+              className="w-full bg-paper border border-rule focus:border-biro px-2 py-1.5 text-xs text-ink focus:outline-none rounded-xs"
+            >
+              <option value="">Standalone Topic (No Parent)</option>
+              {allTopics
+                .filter((t) => t.slug !== slug)
+                .map((t) => (
+                  <option key={t.slug} value={t.slug}>
+                    {t.title} (/t/{t.slug})
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
+              Order
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={orderIndex}
+              onChange={(e) => {
+                setOrderIndex(parseInt(e.target.value, 10) || 0);
+                setSaveStatus('unsaved');
+              }}
+              className="w-full bg-paper border border-rule focus:border-biro px-2 py-1.5 text-xs text-ink focus:outline-none rounded-xs"
+            />
+          </div>
+        </div>
+
+        <div className="md:col-span-2">
           <label className="block text-[11px] font-semibold text-pencil uppercase tracking-wider mb-1">
             Tags (press Enter or comma)
           </label>

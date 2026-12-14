@@ -19,6 +19,8 @@ export interface Topic {
   outgoingLinks: string[];   // slugs this topic links to (max ~200)
   tags: string[];            // lowercase
   topicType?: TopicType;     // 'note' (default), 'comparison', 'review', 'blog', or 'challenge'
+  parentSlug?: string | null; // Optional parent topic slug for hierarchical subtopics
+  orderIndex?: number;       // Optional sort order within parent hub
   isArchived?: boolean;      // If true, topic is hidden from public index and archived by admin
   ignorePrefixSorting?: boolean; // If false (default), skip leading non-alphanumeric chars for A-Z grouping
   authorUid?: string;        // UID of creator/author
@@ -39,6 +41,7 @@ export interface SearchIndexDoc {
   title: string;
   summary: string;
   tags: string[];
+  parentSlug?: string | null;
   contentText: string; // Truncated to 5,000 chars
   updatedAt: number;   // Epoch ms for cache checking
 }

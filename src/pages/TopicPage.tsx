@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useTopic } from '../hooks/useTopic';
+import { useTopic, useChildTopics } from '../hooks/useTopic';
 import { useBacklinks } from '../hooks/useBacklinks';
 import { useAuth } from '../hooks/useAuth';
 import { TopicView } from '../components/TopicView';
@@ -11,12 +11,23 @@ import { useTrailManager } from '../components/Trail';
 import { ReadMoreSection } from '../components/ReadMoreSection';
 
 export default function TopicPage({ setRightMargin }: { setRightMargin: (node: React.ReactNode) => void }) {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug, parentSlug, childSlug } = useParams<{ slug?: string; parentSlug?: string; childSlug?: string }>();
+  const activeSlug = childSlug || slug;
   const navigate = useNavigate();
   const { isOwner } = useAuth();
-  const { data: topic, isLoading, error } = useTopic(slug);
-  const { data: backlinks = [], isLoading: loadingBacklinks } = useBacklinks(slug);
+  const { data: topic, isLoading, error } = useTopic(activeSlug, parentSlug);
+  const { data: childTopics = [] } = useChildTopics(topic?.slug);
+  const { data: parentTopic } = useTopic(topic?.parentSlug || undefined);
+  const { data: siblingTopics = [] } = useChildTopics(topic?.parentSlug || undefined);
+  const { data: backlinks = [], isLoading: loadingBacklinks } = useBacklinks(activeSlug);
   const { recordStep } = useTrailManager();
+
+  // Redirect flat /t/:slug to /t/:parentSlug/:slug if topic has a parent
+  useEffect(() => {
+    if (topic && topic.parentSlug && !parentSlug) {
+      navigate(`/t/${topic.parentSlug}/${topic.slug}`, { replace: true });
+    }
+  }, [topic, parentSlug, navigate]);
 
   // Ensure window is scrolled to top immediately on slug change and once topic loads
   useEffect(() => {
@@ -25,39 +36,48 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
-  }, [slug, topic?.slug]);
+  }, [activeSlug, topic?.slug]);
 
   // Record into Trail and Reading history
   useEffect(() => {
-    if (topic && slug) {
-      recordStep(slug, topic.title);
+    if (topic && activeSlug) {
+      recordStep(activeSlug, topic.title);
 
       try {
         const savedHistory = localStorage.getItem('neurolink_reading_history');
         const history = savedHistory ? JSON.parse(savedHistory) : [];
         const updatedHistory = [
-          { slug, title: topic.title },
-          ...history.filter((h: any) => h.slug !== slug),
+          { slug: activeSlug, title: topic.title },
+          ...history.filter((h: any) => h.slug !== activeSlug),
         ].slice(0, 10);
         localStorage.setItem('neurolink_reading_history', JSON.stringify(updatedHistory));
       } catch {}
     }
-  }, [topic, slug]);
+  }, [topic, activeSlug]);
+
+  // Merge backlinks with parent & sibling topics for the LINKED FROM portlet
+  const combinedBacklinks = (() => {
+    const map = new Map<string, any>();
+    for (const b of backlinks) map.set(b.slug, b);
+    if (parentTopic && parentTopic.slug !== activeSlug) map.set(parentTopic.slug, parentTopic);
+    for (const sib of siblingTopics) {
+      if (sib.slug !== activeSlug && !map.has(sib.slug)) map.set(sib.slug, sib);
+    }
+    return Array.from(map.values());
+  })();
 
   // Mount right margin elements (TOC + Backlinks + Owner Edit button)
   useEffect(() => {
     if (topic) {
       setRightMargin(
-        <div className="flex flex-col space-y-6 font-sans pb-8">
+        <div className="flex flex-col space-y-4 font-sans pb-8">
           <TableOfContents headings={topic.headings || []} />
-          <div className="pt-4 border-t border-rule">
-            <BacklinksPanel backlinks={backlinks} loading={loadingBacklinks} />
-          </div>
+          <BacklinksPanel backlinks={combinedBacklinks} loading={loadingBacklinks} />
           {isOwner && (
-            <div className="pt-4 border-t border-rule">
+            <div className="pt-2 border-t border-rule">
               <Link
-                to={`/t/${slug}/edit`}
-                className="text-xs text-pencil hover:text-ink transition-colors block py-1"
+                to={topic.parentSlug ? `/t/${topic.parentSlug}/${activeSlug}/edit` : `/t/${activeSlug}/edit`}
+                className="text-xs underline text-biro hover:text-[#CC0000] block py-1"
               >
                 Edit this topic
               </Link>
@@ -69,7 +89,7 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
       setRightMargin(null);
     }
     return () => setRightMargin(null);
-  }, [topic, backlinks, loadingBacklinks, isOwner, slug, setRightMargin]);
+  }, [topic, combinedBacklinks.length, loadingBacklinks, isOwner, activeSlug, setRightMargin]);
 
   if (isLoading) {
     return (
@@ -121,6 +141,17 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
     <div className="space-y-8">
       {/* Header */}
       <header className="border-b border-rule pb-4 mb-2">
+        {topic.parentSlug && (
+          <div className="mb-2 text-[11px] font-sans">
+            <Link
+              to={`/t/${topic.parentSlug}`}
+              className="inline-flex items-center space-x-1 px-2 py-0.5 bg-[#E6ECF8] border border-[#99B3D6] text-biro hover:text-[#CC0000] font-semibold"
+            >
+              <span>Part of:</span>
+              <span className="underline">{parentTopic?.title || topic.parentSlug}</span>
+            </Link>
+          </div>
+        )}
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
           <div className="flex items-center gap-2.5">
             <h1 className="font-serif font-bold text-2xl sm:text-3xl text-ink tracking-tight">
@@ -227,6 +258,68 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
           recordStep(linkSlug, linkTitle);
         }}
       />
+
+      {/* Parent Hub Section: Subtopics in [Parent Topic] */}
+      {childTopics.length > 0 && (
+        <section className="mt-8 border border-[#99B3D6] bg-paper">
+          <div className="bg-[#336699] text-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider">
+            Subtopics in {topic.title} ({childTopics.length})
+          </div>
+          <div className="divide-y divide-rule">
+            {childTopics.map((child, idx) => {
+              const readMins = Math.max(1, Math.ceil((child.contentText || '').split(/\s+/).filter(Boolean).length / 200));
+              return (
+                <div key={child.slug} className="p-3 hover:bg-[#F5F8FD] dark:hover:bg-margin/30 flex items-baseline justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <Link
+                      to={`/t/${topic.slug}/${child.slug}`}
+                      className="font-bold text-[13px] underline text-biro hover:text-[#CC0000]"
+                    >
+                      {child.orderIndex ?? idx + 1}. {child.title}
+                    </Link>
+                    {child.summary && (
+                      <p className="text-[11px] text-pencil leading-snug">{child.summary}</p>
+                    )}
+                  </div>
+                  <span className="text-[10px] font-mono text-pencil shrink-0">{readMins} min read</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Previous / Next Sibling Navigation for Subtopics */}
+      {topic.parentSlug && siblingTopics.length > 1 && (() => {
+        const currentIndex = siblingTopics.findIndex((s) => s.slug === topic.slug);
+        const prevSib = currentIndex > 0 ? siblingTopics[currentIndex - 1] : null;
+        const nextSib = currentIndex >= 0 && currentIndex < siblingTopics.length - 1 ? siblingTopics[currentIndex + 1] : null;
+        if (!prevSib && !nextSib) return null;
+        return (
+          <nav className="mt-6 pt-3 border-t border-rule flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              {prevSib && (
+                <Link
+                  to={`/t/${topic.parentSlug}/${prevSib.slug}`}
+                  className="underline text-biro hover:text-[#CC0000] font-semibold"
+                >
+                  &larr; Previous: {prevSib.title}
+                </Link>
+              )}
+            </div>
+            <div>
+              {nextSib && (
+                <Link
+                  to={`/t/${topic.parentSlug}/${nextSib.slug}`}
+                  className="underline text-biro hover:text-[#CC0000] font-semibold"
+                >
+                  Next: {nextSib.title} &rarr;
+                </Link>
+              )}
+            </div>
+          </nav>
+        );
+      })()}
 
       {/* Intelligent Read Next / Related Topics based on tags and interlinking */}
       <ReadMoreSection

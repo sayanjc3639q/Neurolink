@@ -93,6 +93,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} setRightMargin={setRightMargin} />} />
             <Route path="/t/:slug" element={<TopicPage setRightMargin={setRightMargin} />} />
+            <Route path="/t/:parentSlug/:childSlug" element={<TopicPage setRightMargin={setRightMargin} />} />
             <Route
               path="/new"
               element={
@@ -103,6 +104,14 @@ export default function App() {
             />
             <Route
               path="/t/:slug/edit"
+              element={
+                <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
+                  <EditTopicPage setRightMargin={setRightMargin} />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/t/:parentSlug/:childSlug/edit"
               element={
                 <Suspense fallback={<div className="p-8 text-pencil text-sm">Loading editor...</div>}>
                   <EditTopicPage setRightMargin={setRightMargin} />

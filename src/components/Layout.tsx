@@ -222,12 +222,36 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                 <span>&gt;</span>
                 <span className="font-semibold text-ink">Editor</span>
               </>
-            ) : currentSlug ? (
-              <>
-                <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">Articles</Link>
-                <span>&gt;</span>
-                <span className="font-semibold text-ink capitalize">{currentSlug.replace(/-/g, ' ')}</span>
-              </>
+            ) : location.pathname.startsWith('/t/') ? (
+              (() => {
+                const parts = location.pathname
+                  .replace(/^\/t\//, '')
+                  .replace(/\/edit$/, '')
+                  .split('/')
+                  .filter(Boolean);
+                if (parts.length >= 2) {
+                  const [parentSlug, childSlug] = parts;
+                  return (
+                    <>
+                      <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">Articles</Link>
+                      <span>&gt;</span>
+                      <Link to={`/t/${parentSlug}`} className="underline text-biro hover:text-[#CC0000] capitalize">
+                        {parentSlug.replace(/-/g, ' ')}
+                      </Link>
+                      <span>&gt;</span>
+                      <span className="font-semibold text-ink capitalize">{childSlug.replace(/-/g, ' ')}</span>
+                    </>
+                  );
+                }
+                const singleSlug = parts[0] || currentSlug || '';
+                return (
+                  <>
+                    <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">Articles</Link>
+                    <span>&gt;</span>
+                    <span className="font-semibold text-ink capitalize">{singleSlug.replace(/-/g, ' ')}</span>
+                  </>
+                );
+              })()
             ) : (
               <span className="font-semibold text-ink capitalize">{location.pathname.replace('/', '')}</span>
             )}
