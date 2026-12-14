@@ -310,8 +310,8 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
 
       {/* 2. Main Classic Yahoo! 3-Column Portal Grid */}
       <div className="flex-1 flex w-full max-w-[1220px] mx-auto px-2 sm:px-4 py-4 gap-4 items-start">
-        {/* Left Column: Directory & Reading Trail Portlets */}
-        <aside className="hidden md:flex flex-col w-[200px] shrink-0 space-y-4 text-xs">
+        {/* Left Column: Directory & Reading Trail Portlets (Sticky) */}
+        <aside className="hidden md:flex flex-col w-[200px] shrink-0 space-y-4 text-xs sticky top-[106px] max-h-[calc(100vh-118px)] overflow-y-auto">
           {/* Module 1: DIRECTORY */}
           <div className="border border-rule bg-paper">
             <div className="bg-[#336699] text-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
@@ -406,9 +406,9 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
           </div>
         </main>
 
-        {/* Right Margin: Contents & Linked From Portlets */}
+        {/* Right Margin: Contents & Linked From Portlets (Sticky) */}
         {rightMargin ? (
-          <aside className="hidden lg:block w-[230px] shrink-0 space-y-4">
+          <aside className="hidden lg:block w-[230px] shrink-0 space-y-4 sticky top-[106px] max-h-[calc(100vh-118px)] overflow-y-auto">
             {rightMargin}
           </aside>
         ) : null}
