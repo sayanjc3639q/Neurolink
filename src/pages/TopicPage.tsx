@@ -184,7 +184,7 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
               <>
                 <span>•</span>
                 <Link
-                  to={`/t/${slug}/edit`}
+                  to={topic.parentSlug ? `/t/${topic.parentSlug}/${activeSlug}/edit` : `/t/${activeSlug}/edit`}
                   className="text-biro hover:underline"
                 >
                   Edit

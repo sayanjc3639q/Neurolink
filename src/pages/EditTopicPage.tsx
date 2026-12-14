@@ -10,10 +10,11 @@ interface EditTopicPageProps {
 }
 
 export default function EditTopicPage({ setRightMargin }: EditTopicPageProps = {}) {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug, parentSlug, childSlug } = useParams<{ slug?: string; parentSlug?: string; childSlug?: string }>();
+  const activeSlug = childSlug || slug;
   const navigate = useNavigate();
   const { isOwner, loading: authLoading } = useAuth();
-  const { data: topic, isLoading: topicLoading } = useTopic(slug);
+  const { data: topic, isLoading: topicLoading } = useTopic(activeSlug, parentSlug);
   const [isSaving, setIsSaving] = useState(false);
 
   if (authLoading || topicLoading) {
@@ -49,9 +50,9 @@ export default function EditTopicPage({ setRightMargin }: EditTopicPageProps = {
   };
 
   const handleDelete = async () => {
-    if (!slug) return;
+    if (!activeSlug) return;
     try {
-      await deleteTopic(slug);
+      await deleteTopic(activeSlug);
       navigate('/');
     } catch (err: any) {
       alert(`Could not delete topic: ${err.message}`);
@@ -63,7 +64,7 @@ export default function EditTopicPage({ setRightMargin }: EditTopicPageProps = {
       initialTopic={topic}
       onSave={handleSave}
       onDelete={handleDelete}
-      onDiscard={() => navigate(`/t/${slug}`)}
+      onDiscard={() => navigate(topic.parentSlug ? `/t/${topic.parentSlug}/${activeSlug}` : `/t/${activeSlug}`)}
       isSaving={isSaving}
       setRightMargin={setRightMargin}
     />
