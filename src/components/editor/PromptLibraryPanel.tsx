@@ -62,10 +62,10 @@ Audience: an intermediate developer building an enduring mental model. Define ev
 4. BODY CONTENT (Markdown formatted for rich-text paste):
    - Use H2 (## Section Name) for major sections; these generate the table of contents. Use H3 (### Sub-concept) for deeper breakdowns.
    - INTERLINKING: link related concepts, prerequisites, alternatives and related technologies with [[Topic Title]] syntax (e.g. "implemented using [[Binary Search]]", "measured in [[Big-O Notation]]"). Use canonical Wikipedia-style titles. Aim for 20+ distinct links, one link per term per section. No links inside code blocks or headings.
-   - MERMAID DIAGRAM: include at least one informative diagram in a \`\`\`mermaid code block (architecture, sequence, flowchart, state, or memory layout). Valid Mermaid syntax only, each with a one-line lead-in sentence. Add more if different aspects need different diagram types.
-   - RELEVANT IMAGES: include 1 to 2 relevant, verified public image URLs using standard Markdown syntax \`![Descriptive Alt Text](https://...)\` (e.g. Wikimedia Commons diagrams, official architecture illustrations) so they render directly as images inside the article. Only use real, directly fetchable image URLs.
-   - COMPARISON TABLE: include at least one Markdown table comparing complexities, trade-offs, operations, or alternatives. Add a second table if there is another meaningful axis.
-   - CODE SNIPPET: provide a clean, annotated, correct, runnable, minimal example in a fenced code block with the language specified (e.g. \`\`\`python or \`\`\`typescript). Comments explain why, not only what. Show example output where useful.
+   - MERMAID DIAGRAM (Optional / As Needed): include 0, 1, or multiple informative diagrams in \`\`\`mermaid code blocks (architecture, sequence, flowchart, state, or memory layout) ONLY when visual structure genuinely clarifies the concept. Valid Mermaid syntax only, each with a one-line lead-in sentence.
+   - RELEVANT IMAGES: when helpful, include 1 to 2 relevant, verified public image URLs (either as a standalone \`https://...\.(png|jpg|webp|svg)\` URL or \`![Descriptive Alt Text](https://...)\`) so Neurolink auto-fetches and renders them as images inside the article. Only use real, directly fetchable image URLs.
+   - COMPARISON TABLE: include a Markdown table comparing complexities, trade-offs, operations, or alternatives when helpful.
+   - CODE SNIPPETS (Optional / As Needed): include 0, 1, or multiple clean, annotated, runnable examples in fenced code blocks with the language specified (e.g. \`\`\`python or \`\`\`typescript) ONLY if code clarifies the topic. Comments explain why, not only what.
    - HIGHLIGHTS: bold key definitions and use <mark>important takeaway</mark> for crucial invariants, rules or properties.
    - TONE: Studious, calm, textbook-manual style without marketing buzzwords, emojis, or exclamation marks.
 

@@ -718,8 +718,8 @@ export function TopicEditor({
         </span>
       </div>
 
-      {/* Toolbar with Diagram Support - Sticky directly under 52px navbar */}
-      <div className="sticky top-[52px] z-30 mb-4 bg-paper py-2 -mx-2 px-2 border-b border-rule shadow-xs">
+      {/* Toolbar with Diagram Support - Sticky directly under Yahoo! Portal Masthead */}
+      <div className="sticky top-[124px] z-30 mb-4 bg-paper py-2 -mx-2 px-2 border-b border-rule shadow-xs">
         <Toolbar
           editor={editor}
           onOpenWikiPicker={() => setShowWikiModal(true)}
