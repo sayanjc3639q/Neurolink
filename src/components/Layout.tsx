@@ -76,7 +76,7 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
       <header className="border-b border-rule bg-paper sticky top-0 z-40 text-xs">
         {/* Top Utility Strip */}
         <div className="bg-margin/70 border-b border-rule px-4 py-1 text-[11px]">
-          <div className="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center space-x-2 text-biro">
               <Link to="/" className="underline hover:text-[#CC0000]">Main Page</Link>
               <span className="text-pencil">|</span>
@@ -158,7 +158,7 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
         </div>
 
         {/* Main Logo & Framed Search Box Row */}
-        <div className="max-w-[1220px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
             <button
               type="button"
@@ -211,7 +211,7 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
 
         {/* Classic Directory Breadcrumb Bar */}
         <div className="bg-[#E8EEF7] dark:bg-margin border-t border-rule px-4 py-1 text-[11px] text-pencil">
-          <div className="max-w-[1220px] mx-auto flex items-center space-x-1.5">
+          <div className="max-w-[1440px] mx-auto flex items-center space-x-1.5">
             <Link to="/" className="underline text-biro hover:text-[#CC0000]">Directory</Link>
             <span>&gt;</span>
             {location.pathname === '/' ? (
@@ -260,7 +260,7 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
 
         {/* Classic Pale-Yellow Bulletin Notice Strip */}
         <div className="bg-[#FFFFCC] border-t border-[#CC9900] px-4 py-1 text-[11px] text-[#111111]">
-          <div className="max-w-[1220px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <span>
               <strong className="text-[#CC0000]">[BULLETIN]</strong> Winter Colloquium 1999/2026 Proceedings Now Indexed &bull; Submit your systems engineering monographs via the{' '}
               <Link to="/contribute" className="underline text-[#0000CC] hover:text-[#CC0000]">
