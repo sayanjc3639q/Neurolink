@@ -74,8 +74,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
 
       {/* 1. Classic Yahoo! 1998-2003 Portal Masthead */}
       <header className="border-b border-rule bg-paper sticky top-0 z-40 text-xs">
-        {/* Top Utility Strip */}
-        <div className="bg-margin/70 border-b border-rule px-4 py-1 text-[11px]">
+        {/* Top Utility Strip (hidden on very small mobile; accessible via hamburger drawer) */}
+        <div className="hidden sm:block bg-margin/70 border-b border-rule px-4 py-1 text-[11px]">
           <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center space-x-2 text-biro">
               <Link to="/" className="underline hover:text-[#CC0000]">Main Page</Link>
@@ -172,16 +172,26 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
             <Link to="/" className="flex items-center space-x-2 group">
               <NeurolinkLogo className="w-7 h-7 text-[#CC0000]" size={28} />
               <div className="flex items-baseline space-x-1.5">
-                <span className="font-serif font-black text-2xl text-[#CC0000] tracking-tight leading-none">
+                <span className="font-serif font-black text-xl sm:text-2xl text-[#CC0000] tracking-tight leading-none">
                   NEUROLINK
                   <span className="inline-block transform rotate-[8deg] ml-0.5">!</span>
                 </span>
-                <span className="text-[10px] font-bold text-[#003399] dark:text-biro border border-rule bg-margin px-1.5 py-0.5 uppercase tracking-wider">
+                <span className="hidden sm:inline text-[10px] font-bold text-[#003399] dark:text-biro border border-rule bg-margin px-1.5 py-0.5 uppercase tracking-wider">
                   Tech Directory &amp; Wiki
                 </span>
               </div>
             </Link>
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="sm:hidden p-1.5 text-biro border border-rule bg-margin flex items-center space-x-1 text-xs font-bold"
+            aria-label="Search Neurolink"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>Search</span>
+          </button>
 
           <form
             onSubmit={handleSearchSubmit}
