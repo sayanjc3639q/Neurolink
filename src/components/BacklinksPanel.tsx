@@ -27,7 +27,6 @@ export function BacklinksPanel({ backlinks, loading }: BacklinksPanelProps) {
                 <Link
                   to={`/t/${b.slug}`}
                   className="text-[12px] underline text-biro hover:text-[#CC0000] block truncate"
-                  title={b.title}
                 >
                   • {b.title}
                 </Link>

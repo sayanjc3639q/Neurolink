@@ -102,7 +102,6 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
                   type="button"
                   onClick={() => setShowAppearance((prev) => !prev)}
                   className="underline text-biro hover:text-[#CC0000] flex items-center space-x-1"
-                  title="Toggle Appearance settings"
                 >
                   <Sliders className="w-3 h-3" />
                   <span>Appearance</span>
