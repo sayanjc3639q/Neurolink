@@ -71,27 +71,27 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
     <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
       <ReadingProgressBar />
 
-      {/* 1. Wikipedia Top Header Bar (Vector 2022) - Fixed 52px height */}
-      <header className="h-[52px] border-b border-rule bg-paper px-4 lg:px-6 sticky top-0 z-40 flex items-center justify-between text-xs">
-        {/* Left Section: Menu Toggle + Wikipedia Logo & Wordmark */}
+      {/* 1. Yahoo Era Top Portal Header Bar - Fixed 52px height */}
+      <header className="h-[52px] border-b-2 border-biro bg-paper px-4 lg:px-6 sticky top-0 z-40 flex items-center justify-between text-xs shadow-2xs">
+        {/* Left Section: Menu Toggle + Yahoo-style Blue Logo & Wordmark */}
         <div className="flex items-center space-x-3 sm:space-x-4">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden p-1.5 text-pencil hover:text-ink hover:bg-margin border border-rule rounded-xs"
+            className="md:hidden p-1.5 text-biro hover:bg-margin border border-rule rounded-xs"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-4 h-4" />
           </button>
 
           <Link to="/" className="flex items-center space-x-2.5 group">
-            <NeurolinkLogo className="w-8 h-8 text-ink group-hover:text-biro transition-colors" size={32} />
+            <NeurolinkLogo className="w-8 h-8 text-biro group-hover:opacity-85 transition-opacity" size={32} />
             <div className="flex flex-col leading-none">
-              <span className="font-serif font-bold text-lg text-ink tracking-tight">
-                NEUROLINK
+              <span className="font-serif font-extrabold text-lg text-biro tracking-tight">
+                NEUROLINK!
               </span>
-              <span className="text-[9px] font-sans text-pencil tracking-wider uppercase">
-                The Free Encyclopedia
+              <span className="text-[9px] font-sans font-semibold text-pencil tracking-wider uppercase">
+                Tech Directory &amp; Wiki
               </span>
             </div>
           </Link>
@@ -115,7 +115,7 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
             <button
               type="button"
               onClick={onOpenSearch}
-              className="absolute right-1 px-2.5 py-0.5 bg-margin border border-rule hover:border-ink text-pencil hover:text-ink text-[11px] font-medium rounded-xs transition-colors"
+              className="absolute right-1 px-3 py-0.5 bg-biro text-white hover:opacity-90 text-[11px] font-semibold rounded-xs transition-opacity shadow-2xs"
             >
               Search
             </button>
@@ -278,10 +278,10 @@ export function Layout({ children, rightMargin, onOpenSearch }: LayoutProps) {
 
       {/* 2. Main Wikipedia 3-Column Grid */}
       <div className="flex-1 flex w-full mx-auto justify-between">
-        {/* Left Wikipedia Navigation Sidebar */}
-        <aside className="hidden md:flex flex-col w-[210px] shrink-0 border-r border-rule bg-paper min-h-[calc(100vh-52px)] p-4 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto text-xs">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-pencil mb-2">
-            Navigation
+        {/* Left Yahoo-Era Directory Navigation Sidebar */}
+        <aside className="hidden md:flex flex-col w-[210px] shrink-0 border-r border-rule bg-margin/40 min-h-[calc(100vh-52px)] p-3 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto text-xs">
+          <div className="bg-biro text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-t-xs mb-2">
+            Directory
           </div>
           <nav className="flex flex-col space-y-1">
             <Link

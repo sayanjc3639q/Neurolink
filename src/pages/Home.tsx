@@ -73,16 +73,16 @@ export default function Home({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* Editorial Masthead */}
+      {/* Yahoo Era Portal Masthead */}
       <section className="pt-2 pb-6 border-b border-rule">
         <div className="flex items-baseline justify-between mb-3">
           <div className="flex items-center space-x-3">
-            <NeurolinkLogo className="w-10 h-10 text-ink" size={40} />
-            <h1 className="font-serif font-bold text-4xl sm:text-5xl text-ink tracking-tight">
-              Neurolink
+            <NeurolinkLogo className="w-10 h-10 text-biro" size={40} />
+            <h1 className="font-serif font-extrabold text-4xl sm:text-5xl text-biro tracking-tight">
+              Neurolink!
             </h1>
-            <span className="font-mono text-xs uppercase tracking-widest text-pencil border border-rule px-2 py-0.5 rounded-xs">
-              Knowledge Base
+            <span className="font-mono text-xs uppercase tracking-widest text-biro bg-margin border border-rule px-2 py-0.5 rounded-xs font-semibold">
+              Portal
             </span>
           </div>
           {totalCount > 0 && (
@@ -105,7 +105,7 @@ export default function Home({ onOpenSearch }: { onOpenSearch: () => void }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') onOpenSearch();
           }}
-          className="mt-6 w-full bg-paper border border-rule p-3.5 sm:p-4 text-pencil cursor-pointer flex items-center justify-between shadow-xs hover:border-ink hover:text-ink transition-all rounded-xs group"
+          className="mt-6 w-full bg-paper border-2 border-biro/70 hover:border-biro p-3.5 sm:p-4 text-pencil cursor-pointer flex items-center justify-between shadow-xs hover:text-ink transition-all rounded-xs group"
         >
           <div className="flex items-center space-x-3">
             <Search className="w-5 h-5 text-pencil group-hover:text-ink transition-colors" />

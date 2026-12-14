@@ -7,25 +7,25 @@
 @tailwind utilities;
 
 :root {
-  --paper: #F6F7F9;
-  --margin: #EDEFF4;
-  --ink: #1B2340;
-  --pencil: #5B6478;
-  --rule: #D5D9E3;
-  --biro: #2A4DB5;
-  --redline: #A93226;
-  --marker: #F2E85A;
-  --marker-text: #1B2340;
+  --paper: #FFFFFF;
+  --margin: #EEF4FC;
+  --ink: #111827;
+  --pencil: #4B5563;
+  --rule: #C4D6EC;
+  --biro: #0044CC;
+  --redline: #C81E1E;
+  --marker: #FEF08A;
+  --marker-text: #111827;
 }
 
 html.dark {
-  --paper: #1A1A1A;
-  --margin: #222222;
-  --ink: #EAEAEA;
-  --pencil: #9A9A9A;
-  --rule: #333333;
-  --biro: #6B95FF;
-  --redline: #FF7B72;
+  --paper: #181A1F;
+  --margin: #20242C;
+  --ink: #F3F4F6;
+  --pencil: #9CA3AF;
+  --rule: #2F3747;
+  --biro: #60A5FA;
+  --redline: #F87171;
   --marker: #4D4410;
   --marker-text: #FFF9C2;
 }
