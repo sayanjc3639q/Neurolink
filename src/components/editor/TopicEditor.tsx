@@ -669,7 +669,7 @@ export function TopicEditor({
                 </button>
               )}
             </div>
-            {showParentDropdown && (
+            {showParentDropdown && parentSearch.trim().length > 0 && (
               <div className="absolute z-40 left-0 right-0 mt-1 max-h-44 overflow-y-auto bg-paper border border-[#99B3D6] shadow-md text-xs">
                 <button
                   type="button"
@@ -690,7 +690,7 @@ export function TopicEditor({
                       (t.title.toLowerCase().includes(parentSearch.toLowerCase().trim()) ||
                         t.slug.toLowerCase().includes(parentSearch.toLowerCase().trim()))
                   )
-                  .slice(0, 20)
+                  .slice(0, 6)
                   .map((t) => (
                     <button
                       key={t.slug}
