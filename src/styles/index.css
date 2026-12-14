@@ -67,28 +67,28 @@ html.dark {
   }
 }
 
-/* Code syntax highlighting theme (light & dark mode support) */
+/* Code syntax highlighting theme (Classic Yahoo! Reference Portal + dark mode) */
 .hljs-comment,
 .hljs-quote {
-  color: #6a737d;
+  color: #008000;
   font-style: italic;
 }
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-subst {
-  color: #d73a49;
-  font-weight: 600;
+  color: #0000CC;
+  font-weight: 700;
 }
 .hljs-number,
 .hljs-literal,
 .hljs-variable,
 .hljs-template-variable,
 .hljs-tag .hljs-attr {
-  color: #005cc5;
+  color: #005A70;
 }
 .hljs-string,
 .hljs-doctag {
-  color: #22863a;
+  color: #A31515;
 }
 .hljs-title,
 .hljs-section,
