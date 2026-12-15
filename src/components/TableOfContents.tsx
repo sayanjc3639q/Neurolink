@@ -48,6 +48,19 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
             <a
               key={h.id}
               href={`#${h.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                let target = document.getElementById(h.id);
+                if (!target) {
+                  const headingsEls = Array.from(document.querySelectorAll('.prose-wiki h2, .prose-wiki h3'));
+                  target = (headingsEls.find((el) => el.textContent?.trim() === h.text.trim()) as HTMLElement) || null;
+                }
+                if (target) {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  window.history.replaceState(null, '', `#${target.id || h.id}`);
+                  setActiveId(h.id);
+                }
+              }}
               className={`flex items-start gap-1 text-[12px] py-0.5 leading-snug underline ${
                 h.level === 3 ? 'pl-3' : 'pl-0'
               } ${
