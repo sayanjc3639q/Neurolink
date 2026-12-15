@@ -1,4 +1,6 @@
 import React from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import { WikiLink } from './WikiLink';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
@@ -67,7 +69,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
       const hasMarks = node.marks && node.marks.length > 0;
 
       const parseInlineDecorations = (text: string): React.ReactNode => {
-        const regex = /(?:<mark>(.*?)<\/mark>)|(?:\[\[(.*?)\]\])/gi;
+        const regex = /(?:\$\$([\s\S]+?)\$\$)|(?:\$([^$\n]+?)\$)|(?:<mark>(.*?)<\/mark>)|(?:\[\[(.*?)\]\])/gi;
         if (!regex.test(text)) {
           return text;
         }
@@ -82,13 +84,38 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
           if (preText) elements.push(preText);
 
           if (match[1] !== undefined) {
+            // Block LaTeX $$...$$
+            const html = katex.renderToString(match[1].trim(), {
+              displayMode: true,
+              throwOnError: false,
+            });
             elements.push(
-              <mark key={`mark-${match.index}`} className="highlight-marker">
-                {match[1]}
-              </mark>
+              <span
+                key={`math-block-${match.index}`}
+                className="block my-3 overflow-x-auto text-center"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
             );
           } else if (match[2] !== undefined) {
-            const targetTitle = match[2].trim();
+            // Inline LaTeX $...$
+            const html = katex.renderToString(match[2].trim(), {
+              displayMode: false,
+              throwOnError: false,
+            });
+            elements.push(
+              <span
+                key={`math-inline-${match.index}`}
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+            );
+          } else if (match[3] !== undefined) {
+            elements.push(
+              <mark key={`mark-${match.index}`} className="highlight-marker">
+                {match[3]}
+              </mark>
+            );
+          } else if (match[4] !== undefined) {
+            const targetTitle = match[4].trim();
             const targetSlug = targetTitle
               .toLowerCase()
               .replace(/[^\w\s-]/g, '')
