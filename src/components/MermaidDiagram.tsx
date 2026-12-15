@@ -160,9 +160,9 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
 
       {/* Lightbox / Fullscreen Modal */}
       {isLightboxOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-paper/95 dark:bg-ink/95 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex flex-col bg-paper">
           {/* Modal Header */}
-          <div className="flex items-center justify-between px-6 py-3 border-b border-rule bg-paper">
+          <div className="flex items-center justify-between px-6 py-3 border-b border-rule bg-margin/60 shrink-0">
             <div className="flex items-center space-x-3">
               <span className="font-serif font-bold text-lg text-ink">Diagram View</span>
               <span className="text-xs font-mono text-pencil border border-rule px-2 py-0.5 rounded-xs">
@@ -189,7 +189,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
               </button>
               <button
                 type="button"
-                onClick={() => setLightboxZoom(1.3)}
+                onClick={() => setLightboxZoom(1)}
                 className="p-1.5 border border-rule bg-margin hover:border-ink hover:text-ink text-pencil rounded-xs transition-colors"
                 title="Reset zoom"
               >
@@ -208,7 +208,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
 
           {/* Modal Pan/Zoom Canvas */}
           <div
-            className="flex-1 overflow-auto p-12 flex items-center justify-center cursor-grab active:cursor-grabbing"
+            className="flex-1 overflow-auto p-6 sm:p-10 bg-paper"
             onClick={(e) => {
               if (e.target === e.currentTarget) setIsLightboxOpen(false);
             }}
@@ -216,10 +216,10 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
             <div
               style={{
                 transform: `scale(${lightboxZoom})`,
-                transformOrigin: 'center center',
+                transformOrigin: 'top center',
                 transition: 'transform 0.15s ease-out',
               }}
-              className="flex justify-center items-center [&>svg]:max-w-none [&>svg]:h-auto shadow-sm"
+              className="mx-auto w-fit flex justify-center [&>svg]:max-w-none [&>svg]:h-auto p-4 bg-paper border border-rule"
               dangerouslySetInnerHTML={{ __html: svgHtml }}
             />
           </div>
