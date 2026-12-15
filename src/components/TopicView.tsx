@@ -48,7 +48,12 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
       .trim();
   }
 
-  const renderNode = (node: any, idx: number, isUnderFurtherReading = false): React.ReactNode => {
+  const renderNode = (
+    node: any,
+    idx: number,
+    isUnderFurtherReading = false,
+    isInsideListItem = false
+  ): React.ReactNode => {
     if (!node) return null;
 
     // Custom wikiLink node
@@ -181,8 +186,9 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
     }
 
     // Blocks
+    const nextInsideListItem = node.type === 'listItem' ? true : node.type === 'paragraph' ? false : isInsideListItem;
     const children = node.content?.map((child: any, i: number) =>
-      renderNode(child, i, isUnderFurtherReading)
+      renderNode(child, i, isUnderFurtherReading, nextInsideListItem)
     );
 
     switch (node.type) {
@@ -190,8 +196,9 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
         const plainText = extractPlainText(node);
         const hasExistingExternalLink = plainText.includes('http://') || plainText.includes('https://');
 
-        // If inside Further Reading or looks like a citation
+        // If inside Further Reading or looks like a citation (skip if already inside a listItem)
         const isCitation =
+          !isInsideListItem &&
           !hasExistingExternalLink &&
           (isUnderFurtherReading ||
             (plainText.length > 12 &&
