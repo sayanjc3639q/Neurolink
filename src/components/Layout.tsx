@@ -500,7 +500,10 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
               <div className="flex items-center space-x-3 pb-1 text-[11px]">
                 <span className="font-bold text-ink">Read</span>
                 {currentSlug && isOwner && !isEditing && (
-                  <Link to={`/t/${currentSlug}/edit`} className="underline text-biro hover:text-[#CC0000]">
+                  <Link
+                    to={`${location.pathname.replace(/\/$/, '')}/edit`}
+                    className="underline text-biro hover:text-[#CC0000]"
+                  >
                     Edit
                   </Link>
                 )}
