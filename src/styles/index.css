@@ -274,6 +274,7 @@ mark,
   color: var(--ink);
   font-weight: 700;
   line-height: 1.25;
+  scroll-margin-top: 165px;
 }
 
 .prose-wiki h2 {
