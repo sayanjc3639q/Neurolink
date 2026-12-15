@@ -395,21 +395,69 @@ export default function Profile() {
               <p className="text-xs text-pencil italic">No topics found in database.</p>
             ) : (
               <div className="border border-rule divide-y divide-rule bg-paper max-h-96 overflow-y-auto">
-                {allTopics
-                  .filter((t) => {
+                {(() => {
+                  const filtered = allTopics.filter((t) => {
                     if (topicFilter === 'blog') return t.topicType === 'blog';
                     if (topicFilter === 'archived') return Boolean(t.isArchived);
                     return true;
-                  })
-                  .map((t) => (
+                  });
+
+                  // Build hierarchical tree ordered by level (0 = independent, 1 = child, 2 = grandchild, ...)
+                  const slugSet = new Set(filtered.map((t) => t.slug));
+                  const childrenMap = new Map<string, Topic[]>();
+                  const roots: Topic[] = [];
+
+                  for (const t of filtered) {
+                    if (t.parentSlug && slugSet.has(t.parentSlug) && t.parentSlug !== t.slug) {
+                      const list = childrenMap.get(t.parentSlug) || [];
+                      list.push(t);
+                      childrenMap.set(t.parentSlug, list);
+                    } else {
+                      roots.push(t);
+                    }
+                  }
+
+                  const sortByOrder = (a: Topic, b: Topic) =>
+                    (a.orderIndex ?? 0) - (b.orderIndex ?? 0) || a.title.localeCompare(b.title);
+
+                  roots.sort(sortByOrder);
+                  for (const list of childrenMap.values()) {
+                    list.sort(sortByOrder);
+                  }
+
+                  const treeRows: Array<{ topic: Topic; depth: number }> = [];
+                  const visited = new Set<string>();
+
+                  const traverse = (node: Topic, depth: number) => {
+                    if (visited.has(node.slug)) return;
+                    visited.add(node.slug);
+                    treeRows.push({ topic: node, depth });
+                    const kids = childrenMap.get(node.slug) || [];
+                    for (const k of kids) {
+                      traverse(k, depth + 1);
+                    }
+                  };
+
+                  for (const r of roots) {
+                    traverse(r, 0);
+                  }
+
+                  return treeRows.map(({ topic: t, depth }) => (
                     <div
                       key={t.slug}
-                      className="p-3 flex items-center justify-between text-xs hover:bg-margin/40 transition-colors"
+                      style={{ paddingLeft: `${12 + depth * 20}px` }}
+                      className="pr-3 py-2.5 flex items-center justify-between text-xs hover:bg-margin/40 transition-colors"
                     >
                       <div className="space-y-0.5 max-w-[70%]">
                         <div className="flex items-center space-x-2">
+                          {depth > 0 && (
+                            <span className="font-mono text-pencil select-none">└─</span>
+                          )}
+                          <span className="text-[10px] font-mono px-1 py-0.2 bg-[#E6ECF8] text-[#003399] border border-[#99B3D6] rounded-xs">
+                            L{depth}
+                          </span>
                           <Link
-                            to={`/t/${t.slug}`}
+                            to={t.parentSlug ? `/t/${t.parentSlug}/${t.slug}` : `/t/${t.slug}`}
                             className="font-medium text-ink hover:text-biro flex items-center space-x-1"
                           >
                             <span>{t.title}</span>
@@ -427,7 +475,7 @@ export default function Profile() {
                           )}
                         </div>
                         <div className="text-[11px] font-mono text-pencil flex items-center space-x-2">
-                          <span>/t/{t.slug}</span>
+                          <span>{t.parentSlug ? `/t/${t.parentSlug}/${t.slug}` : `/t/${t.slug}`}</span>
                           {t.authorEmail && (
                             <>
                               <span>•</span>
@@ -468,7 +516,8 @@ export default function Profile() {
                         </button>
                       </div>
                     </div>
-                  ))}
+                  ));
+                })()}
               </div>
             )}
           </div>
