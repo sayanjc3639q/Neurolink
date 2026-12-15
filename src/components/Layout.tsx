@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { TrailRail, MobileTrail, useTrailManager } from './Trail';
-import { getAllIndexedTopics } from '../lib/searchIndex';
+import { getAllIndexedTopics, getAllIndexedDocs } from '../lib/searchIndex';
 import { AppearanceSidebar } from './AppearanceSidebar';
 import { FreeTranslator } from './FreeTranslator';
 import { NeurolinkLogo } from './NeurolinkLogo';
@@ -239,26 +239,53 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                   .replace(/\/edit$/, '')
                   .split('/')
                   .filter(Boolean);
-                if (parts.length >= 2) {
-                  const [parentSlug, childSlug] = parts;
-                  return (
-                    <>
-                      <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">Articles</Link>
-                      <span>&gt;</span>
-                      <Link to={`/t/${parentSlug}`} className="underline text-biro hover:text-[#CC0000] capitalize">
-                        {parentSlug.replace(/-/g, ' ')}
-                      </Link>
-                      <span>&gt;</span>
-                      <span className="font-semibold text-ink capitalize">{childSlug.replace(/-/g, ' ')}</span>
-                    </>
-                  );
+                const leafSlug = parts[parts.length - 1] || currentSlug || '';
+                const allDocs = getAllIndexedDocs();
+                const docMap = new Map(allDocs.map((d) => [d.slug, d]));
+
+                // Walk up parentSlug chain to build full ancestor tree
+                const chain: Array<{ slug: string; title: string; parentSlug?: string | null }> = [];
+                const visited = new Set<string>();
+                let currSlug: string | null | undefined = leafSlug;
+                let depth = 0;
+
+                while (currSlug && !visited.has(currSlug) && depth < 10) {
+                  visited.add(currSlug);
+                  const doc = docMap.get(currSlug);
+                  if (doc) {
+                    chain.unshift({ slug: doc.slug, title: doc.title, parentSlug: doc.parentSlug });
+                    currSlug = doc.parentSlug;
+                  } else {
+                    const fallbackParent = parts.length >= 2 && currSlug === leafSlug ? parts[0] : null;
+                    chain.unshift({
+                      slug: currSlug,
+                      title: currSlug.replace(/-/g, ' '),
+                      parentSlug: fallbackParent,
+                    });
+                    currSlug = fallbackParent;
+                  }
+                  depth++;
                 }
-                const singleSlug = parts[0] || currentSlug || '';
+
                 return (
                   <>
                     <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">Articles</Link>
-                    <span>&gt;</span>
-                    <span className="font-semibold text-ink capitalize">{singleSlug.replace(/-/g, ' ')}</span>
+                    {chain.map((item, idx) => {
+                      const isLast = idx === chain.length - 1;
+                      const href = item.parentSlug ? `/t/${item.parentSlug}/${item.slug}` : `/t/${item.slug}`;
+                      return (
+                        <React.Fragment key={item.slug}>
+                          <span>&gt;</span>
+                          {isLast ? (
+                            <span className="font-semibold text-ink capitalize">{item.title}</span>
+                          ) : (
+                            <Link to={href} className="underline text-biro hover:text-[#CC0000] capitalize">
+                              {item.title}
+                            </Link>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
                   </>
                 );
               })()
