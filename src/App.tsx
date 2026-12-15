@@ -38,13 +38,7 @@ const queryClient = new QueryClient({
 export default function App() {
   const [rightMargin, setRightMargin] = useState<React.ReactNode>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isNoticeOpen, setIsNoticeOpen] = useState(() => {
-    try {
-      return sessionStorage.getItem('neurolink_hide_notice_v1') !== 'true';
-    } catch {
-      return true;
-    }
-  });
+  const [isNoticeOpen, setIsNoticeOpen] = useState(false);
 
   const handleCloseNotice = (dontShowAgain: boolean) => {
     setIsNoticeOpen(false);
