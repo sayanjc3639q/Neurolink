@@ -71,6 +71,7 @@ Audience: an intermediate developer building an enduring mental model. Define ev
    - COMPARISON TABLE: include a Markdown table comparing complexities, trade-offs, operations, or alternatives when helpful.
    - CODE SNIPPETS (Optional / As Needed): include 0, 1, or multiple clean, annotated, runnable examples in fenced code blocks with the language specified (e.g. \`\`\`python or \`\`\`typescript) ONLY if code clarifies the topic. Comments explain why, not only what.
    - HIGHLIGHTS: bold key definitions and use <mark>important takeaway</mark> for crucial invariants, rules or properties.
+   - MATH / LATEX: wrap inline math in \`$...$\` and block equations in \`$$...$$\`. Never emit raw Unicode math fallbacks.
    - TONE: Studious, calm, textbook-manual style without marketing buzzwords, emojis, or exclamation marks.
 
 ==== PART B: THINK BEFORE GENERATING (ADAPTIVE STRUCTURAL THINKING) ====

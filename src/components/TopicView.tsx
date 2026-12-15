@@ -69,7 +69,7 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
       const hasMarks = node.marks && node.marks.length > 0;
 
       const parseInlineDecorations = (text: string): React.ReactNode => {
-        const regex = /(?:\$\$([\s\S]+?)\$\$)|(?:\$([^$\n]+?)\$)|(?:<mark>(.*?)<\/mark>)|(?:\[\[(.*?)\]\])/gi;
+        const regex = /(?:\$\$([\s\S]+?)\$\$)|(?:\\\[([\s\S]+?)\\\])|(?:\$([^$\n]+?)\$)|(?:\\\(([^)\n]+?)\\\))|(?:<mark>(.*?)<\/mark>)|(?:\[\[(.*?)\]\])/gi;
         if (!regex.test(text)) {
           return text;
         }
@@ -83,9 +83,12 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
           const preText = text.substring(lastIndex, match.index);
           if (preText) elements.push(preText);
 
-          if (match[1] !== undefined) {
-            // Block LaTeX $$...$$
-            const html = katex.renderToString(match[1].trim(), {
+          const blockLatex = match[1] ?? match[2];
+          const inlineLatex = match[3] ?? match[4];
+
+          if (blockLatex !== undefined) {
+            // Block LaTeX $$...$$ or \[...\]
+            const html = katex.renderToString(blockLatex.trim(), {
               displayMode: true,
               throwOnError: false,
             });
@@ -96,9 +99,9 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             );
-          } else if (match[2] !== undefined) {
-            // Inline LaTeX $...$
-            const html = katex.renderToString(match[2].trim(), {
+          } else if (inlineLatex !== undefined) {
+            // Inline LaTeX $...$ or \(...\)
+            const html = katex.renderToString(inlineLatex.trim(), {
               displayMode: false,
               throwOnError: false,
             });
@@ -108,14 +111,14 @@ export function TopicView({ contentJson, onLinkFollow }: TopicViewProps) {
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             );
-          } else if (match[3] !== undefined) {
+          } else if (match[5] !== undefined) {
             elements.push(
               <mark key={`mark-${match.index}`} className="highlight-marker">
-                {match[3]}
+                {match[5]}
               </mark>
             );
-          } else if (match[4] !== undefined) {
-            const targetTitle = match[4].trim();
+          } else if (match[6] !== undefined) {
+            const targetTitle = match[6].trim();
             const targetSlug = targetTitle
               .toLowerCase()
               .replace(/[^\w\s-]/g, '')
