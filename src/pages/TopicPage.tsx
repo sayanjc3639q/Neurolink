@@ -157,17 +157,6 @@ export default function TopicPage({ setRightMargin }: { setRightMargin: (node: R
             <h1 className="font-serif font-bold text-2xl sm:text-3xl text-ink tracking-tight">
               {topic.title}
             </h1>
-            {topic.topicType && topic.topicType !== 'note' && (
-              <span className="text-[10px] font-sans font-semibold uppercase tracking-wider px-2 py-0.5 bg-margin border border-rule text-pencil rounded-xs">
-                {topic.topicType === 'comparison'
-                  ? 'Comparison'
-                  : topic.topicType === 'review'
-                  ? 'Review'
-                  : topic.topicType === 'challenge'
-                  ? 'Design Challenge'
-                  : 'Technical Blog'}
-              </span>
-            )}
           </div>
 
           <div className="flex items-center space-x-3 text-xs text-pencil font-sans">
