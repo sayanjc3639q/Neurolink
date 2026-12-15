@@ -26,6 +26,10 @@ export function PromptLibraryPanel({
     }
   }, [topicType]);
 
+  useEffect(() => {
+    setCustomTopic(currentTitle || '');
+  }, [currentTitle]);
+
   const handleSelectType = (type: TopicType) => {
     setSelectedType(type);
     onTopicTypeChange?.(type);
