@@ -47,6 +47,7 @@ export async function fetchSearchIndexDocuments(): Promise<SearchIndexDoc[]> {
       title: data.title,
       summary: data.summary || '',
       tags: data.tags || [],
+      parentSlug: data.parentSlug ?? null,
       contentText: (data.contentText || '').slice(0, 5000),
       updatedAt: data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now(),
     };
@@ -67,6 +68,7 @@ export async function fetchSearchIndexDocumentsSince(lastSyncMillis: number): Pr
       title: data.title,
       summary: data.summary || '',
       tags: data.tags || [],
+      parentSlug: data.parentSlug ?? null,
       contentText: (data.contentText || '').slice(0, 5000),
       updatedAt: data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now(),
     };

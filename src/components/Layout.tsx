@@ -253,8 +253,9 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                   visited.add(currSlug);
                   const doc = docMap.get(currSlug);
                   if (doc) {
-                    chain.unshift({ slug: doc.slug, title: doc.title, parentSlug: doc.parentSlug });
-                    currSlug = doc.parentSlug;
+                    const effectiveParent = doc.parentSlug || (parts.length >= 2 && currSlug === leafSlug ? parts[0] : null);
+                    chain.unshift({ slug: doc.slug, title: doc.title, parentSlug: effectiveParent });
+                    currSlug = effectiveParent;
                   } else {
                     const fallbackParent = parts.length >= 2 && currSlug === leafSlug ? parts[0] : null;
                     chain.unshift({
