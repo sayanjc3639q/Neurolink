@@ -68,8 +68,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
     }
   };
 
-  // Render clean, distraction-free login / student access screen with subtle SVG background
-  if (location.pathname === '/login' || location.pathname === '/student-access') {
+  // Render clean, distraction-free login / student access / donate screen with subtle SVG background
+  if (location.pathname === '/login' || location.pathname === '/student-access' || location.pathname === '/donate') {
     return (
       <div className="relative min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans overflow-hidden">
         {/* Subtle SVG Neural Grid Background */}
@@ -296,8 +296,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                   depth++;
                 }
 
-                // Render clean, distraction-free login / student access screen with subtle SVG background
-  if (location.pathname === '/login' || location.pathname === '/student-access') {
+                // Render clean, distraction-free login / student access / donate screen with subtle SVG background
+  if (location.pathname === '/login' || location.pathname === '/student-access' || location.pathname === '/donate') {
     return (
       <div className="relative min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans overflow-hidden">
         {/* Subtle SVG Neural Grid Background */}
@@ -328,8 +328,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                     {chain.map((item, idx) => {
                       const isLast = idx === chain.length - 1;
                       const href = item.parentSlug ? `/t/${item.parentSlug}/${item.slug}` : `/t/${item.slug}`;
-                      // Render clean, distraction-free login / student access screen with subtle SVG background
-  if (location.pathname === '/login' || location.pathname === '/student-access') {
+                      // Render clean, distraction-free login / student access / donate screen with subtle SVG background
+  if (location.pathname === '/login' || location.pathname === '/student-access' || location.pathname === '/donate') {
     return (
       <div className="relative min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans overflow-hidden">
         {/* Subtle SVG Neural Grid Background */}
