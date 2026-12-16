@@ -68,28 +68,11 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
     }
   };
 
-  // Render clean, distraction-free login / student access / donate screen with subtle SVG background
+  // Render clean, distraction-free login / student access / donate screen
   if (location.pathname === '/login' || location.pathname === '/student-access' || location.pathname === '/donate') {
     return (
-      <div className="relative min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans overflow-hidden">
-        {/* Subtle SVG Neural Grid Background */}
-        <svg
-          className="pointer-events-none fixed inset-0 w-full h-full opacity-[0.18] dark:opacity-[0.1]"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern id="neurolink-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-              <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#99B3D6" strokeWidth="1" />
-              <circle cx="0" cy="0" r="2.5" fill="#003399" />
-              <circle cx="64" cy="0" r="2.5" fill="#003399" />
-              <circle cx="0" cy="64" r="2.5" fill="#003399" />
-              <line x1="0" y1="0" x2="64" y2="64" stroke="#99B3D6" strokeWidth="0.6" strokeDasharray="3 3" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#neurolink-grid)" />
-        </svg>
-        <div className="relative z-10 w-full">{children}</div>
+      <div className="min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
+        <div className="w-full">{children}</div>
       </div>
     );
   }
@@ -296,28 +279,11 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                   depth++;
                 }
 
-                // Render clean, distraction-free login / student access / donate screen with subtle SVG background
+                // Render clean, distraction-free login / student access / donate screen
   if (location.pathname === '/login' || location.pathname === '/student-access' || location.pathname === '/donate') {
     return (
-      <div className="relative min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans overflow-hidden">
-        {/* Subtle SVG Neural Grid Background */}
-        <svg
-          className="pointer-events-none fixed inset-0 w-full h-full opacity-[0.18] dark:opacity-[0.1]"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern id="neurolink-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-              <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#99B3D6" strokeWidth="1" />
-              <circle cx="0" cy="0" r="2.5" fill="#003399" />
-              <circle cx="64" cy="0" r="2.5" fill="#003399" />
-              <circle cx="0" cy="64" r="2.5" fill="#003399" />
-              <line x1="0" y1="0" x2="64" y2="64" stroke="#99B3D6" strokeWidth="0.6" strokeDasharray="3 3" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#neurolink-grid)" />
-        </svg>
-        <div className="relative z-10 w-full">{children}</div>
+      <div className="min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
+        <div className="w-full">{children}</div>
       </div>
     );
   }
@@ -328,28 +294,11 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                     {chain.map((item, idx) => {
                       const isLast = idx === chain.length - 1;
                       const href = item.parentSlug ? `/t/${item.parentSlug}/${item.slug}` : `/t/${item.slug}`;
-                      // Render clean, distraction-free login / student access / donate screen with subtle SVG background
+                      // Render clean, distraction-free login / student access / donate screen
   if (location.pathname === '/login' || location.pathname === '/student-access' || location.pathname === '/donate') {
     return (
-      <div className="relative min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans overflow-hidden">
-        {/* Subtle SVG Neural Grid Background */}
-        <svg
-          className="pointer-events-none fixed inset-0 w-full h-full opacity-[0.18] dark:opacity-[0.1]"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern id="neurolink-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-              <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#99B3D6" strokeWidth="1" />
-              <circle cx="0" cy="0" r="2.5" fill="#003399" />
-              <circle cx="64" cy="0" r="2.5" fill="#003399" />
-              <circle cx="0" cy="64" r="2.5" fill="#003399" />
-              <line x1="0" y1="0" x2="64" y2="64" stroke="#99B3D6" strokeWidth="0.6" strokeDasharray="3 3" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#neurolink-grid)" />
-        </svg>
-        <div className="relative z-10 w-full">{children}</div>
+      <div className="min-h-screen bg-[#F5F8FD] dark:bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
+        <div className="w-full">{children}</div>
       </div>
     );
   }
