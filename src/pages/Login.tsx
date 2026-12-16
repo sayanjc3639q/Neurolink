@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { NeurolinkLogo } from '../components/NeurolinkLogo';
 
 export default function Login() {
   const { user, isAuthorizedReader, signInWithGoogle, signOut } = useAuth();
@@ -24,6 +25,20 @@ export default function Login() {
 
   return (
     <div className="max-w-xl mx-auto py-6 font-sans space-y-4 text-xs">
+      {/* Neurolink! Brand Header */}
+      <div className="flex items-center justify-center space-x-2.5 pb-2">
+        <NeurolinkLogo className="w-9 h-9 text-[#CC0000]" size={36} />
+        <div className="flex items-baseline space-x-2">
+          <span className="font-serif font-black text-3xl text-[#CC0000] tracking-tight leading-none">
+            NEUROLINK
+            <span className="inline-block transform rotate-[8deg] ml-0.5">!</span>
+          </span>
+          <span className="text-[10px] font-bold text-[#003399] border border-[#99B3D6] bg-[#E6ECF8] px-1.5 py-0.5 uppercase tracking-wider">
+            Tech Directory &amp; Wiki
+          </span>
+        </div>
+      </div>
+
       <div className="border border-[#99B3D6] bg-paper">
         <div className="bg-[#336699] text-white px-3 py-1.5 font-bold uppercase tracking-wider text-[11px]">
           Neurolink! Authorized Access &amp; Institutional Sign-In
