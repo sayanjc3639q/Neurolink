@@ -68,6 +68,15 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
     }
   };
 
+  // Render clean, distraction-free login screen without header/sidebars
+  if (location.pathname === '/login') {
+    return (
+      <div className="min-h-screen bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
       <ReadingProgressBar />
@@ -270,13 +279,31 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                   depth++;
                 }
 
-                return (
+                // Render clean, distraction-free login screen without header/sidebars
+  if (location.pathname === '/login') {
+    return (
+      <div className="min-h-screen bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
+        {children}
+      </div>
+    );
+  }
+
+  return (
                   <>
                     <Link to="/topics" className="underline text-biro hover:text-[#CC0000]">Articles</Link>
                     {chain.map((item, idx) => {
                       const isLast = idx === chain.length - 1;
                       const href = item.parentSlug ? `/t/${item.parentSlug}/${item.slug}` : `/t/${item.slug}`;
-                      return (
+                      // Render clean, distraction-free login screen without header/sidebars
+  if (location.pathname === '/login') {
+    return (
+      <div className="min-h-screen bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
+        {children}
+      </div>
+    );
+  }
+
+  return (
                         <React.Fragment key={item.slug}>
                           <span>&gt;</span>
                           {isLast ? (
