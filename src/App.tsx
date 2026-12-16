@@ -14,6 +14,7 @@ import AllTopics from './pages/AllTopics';
 import RecentChanges from './pages/RecentChanges';
 import TagPage from './pages/TagPage';
 import Login from './pages/Login';
+import StudentAccessPage from './pages/StudentAccessPage';
 import Profile from './pages/Profile';
 import SeminarsPage from './pages/SeminarsPage';
 import PapersPage from './pages/PapersPage';
@@ -154,6 +155,7 @@ export default function App() {
             <Route path="/recent" element={<RequireAuthorizedReader><RecentChanges /></RequireAuthorizedReader>} />
             <Route path="/tag/:tag" element={<RequireAuthorizedReader><TagPage /></RequireAuthorizedReader>} />
             <Route path="/login" element={<Login />} />
+            <Route path="/student-access" element={<StudentAccessPage />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

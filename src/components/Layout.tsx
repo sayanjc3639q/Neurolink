@@ -68,8 +68,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
     }
   };
 
-  // Render clean, distraction-free login screen without header/sidebars
-  if (location.pathname === '/login') {
+  // Render clean, distraction-free login / student access screen without header/sidebars
+  if (location.pathname === '/login' || location.pathname === '/student-access') {
     return (
       <div className="min-h-screen bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
         {children}
@@ -279,8 +279,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                   depth++;
                 }
 
-                // Render clean, distraction-free login screen without header/sidebars
-  if (location.pathname === '/login') {
+                // Render clean, distraction-free login / student access screen without header/sidebars
+  if (location.pathname === '/login' || location.pathname === '/student-access') {
     return (
       <div className="min-h-screen bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
         {children}
@@ -294,8 +294,8 @@ export function Layout({ children, rightMargin, onOpenSearch, onOpenNotice }: La
                     {chain.map((item, idx) => {
                       const isLast = idx === chain.length - 1;
                       const href = item.parentSlug ? `/t/${item.parentSlug}/${item.slug}` : `/t/${item.slug}`;
-                      // Render clean, distraction-free login screen without header/sidebars
-  if (location.pathname === '/login') {
+                      // Render clean, distraction-free login / student access screen without header/sidebars
+  if (location.pathname === '/login' || location.pathname === '/student-access') {
     return (
       <div className="min-h-screen bg-paper text-ink flex flex-col justify-center px-4 py-8 font-sans">
         {children}
