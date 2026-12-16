@@ -185,35 +185,26 @@ export default function StudentAccessPage() {
                 <label className="block font-bold text-[11px] text-ink mb-1">
                   Institute / University * {loadingInstitutes && <span className="text-pencil font-normal">(Loading...)</span>}
                 </label>
-                {institutes.length > 0 ? (
-                  <select
-                    value={selectedInstitute}
-                    onChange={(e) => setSelectedInstitute(e.target.value)}
-                    required
-                    className="w-full p-2 border border-[#99B3D6] bg-paper text-ink text-xs focus:outline-none focus:border-biro"
-                  >
-                    <option value="">-- Select your institute --</option>
-                    {institutes.map((inst) => (
-                      <option key={inst} value={inst}>
-                        {inst}
-                      </option>
-                    ))}
-                    <option value="__other__">Other (Enter manually)</option>
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    required
-                    value={customInstitute}
-                    onChange={(e) => setCustomInstitute(e.target.value)}
-                    placeholder="Enter your university / institute name"
-                    className="w-full p-2 border border-[#99B3D6] bg-paper text-ink text-xs focus:outline-none focus:border-biro"
-                  />
-                )}
+                <select
+                  value={selectedInstitute}
+                  onChange={(e) => setSelectedInstitute(e.target.value)}
+                  required
+                  className="w-full p-2 border border-[#99B3D6] bg-paper text-ink text-xs focus:outline-none focus:border-biro"
+                >
+                  <option value="">
+                    {loadingInstitutes ? 'Loading institutes...' : '-- Select your institute --'}
+                  </option>
+                  {institutes.map((inst) => (
+                    <option key={inst} value={inst}>
+                      {inst}
+                    </option>
+                  ))}
+                  <option value="__other__">Other (Not Listed)</option>
+                </select>
               </div>
             </div>
 
-            {selectedInstitute === '__other__' && institutes.length > 0 && (
+            {selectedInstitute === '__other__' && (
               <div>
                 <label className="block font-bold text-[11px] text-ink mb-1">Enter Institute Name *</label>
                 <input
