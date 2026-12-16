@@ -17,7 +17,7 @@ import {
   DocumentSnapshot,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { Topic, SearchIndexDoc, MetaSearchIndexVersion, WriterRecord } from './types';
+import { Topic, SearchIndexDoc, MetaSearchIndexVersion, WriterRecord, StudentRequest } from './types';
 import { updateLocalIndexDoc, removeLocalIndexDoc } from './searchIndex';
 import { getSeedTopic, getSeedChildren } from '../data/hierarchicalTopicsSeed';
 
@@ -208,6 +208,25 @@ export async function grantWriterAccess(uid: string, email: string, grantedBy: s
 export async function revokeWriterAccess(uid: string): Promise<void> {
   const writerRef = doc(db, 'writers', uid);
   await deleteDoc(writerRef);
+}
+
+export async function submitStudentRequest(req: Omit<StudentRequest, 'id' | 'createdAt'>): Promise<void> {
+  const colRef = collection(db, 'student_requests');
+  const newDocRef = doc(colRef);
+  await setDoc(newDocRef, {
+    ...req,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function getStudentRequests(): Promise<StudentRequest[]> {
+  const q = query(collection(db, 'student_requests'), orderBy('createdAt', 'desc'));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<StudentRequest, 'id'>) }));
+}
+
+export async function deleteStudentRequest(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'student_requests', id));
 }
 
 export async function deleteTopic(slug: string): Promise<void> {

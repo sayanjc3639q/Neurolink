@@ -11,8 +11,10 @@ import {
   toggleArchiveTopic,
   deleteTopic,
   deleteAllTopics,
+  getStudentRequests,
+  deleteStudentRequest,
 } from '../lib/topicsApi';
-import { Topic, WriterRecord } from '../lib/types';
+import { Topic, WriterRecord, StudentRequest } from '../lib/types';
 import { ContributionGraph } from '../components/ContributionGraph';
 
 export default function Profile() {
@@ -26,6 +28,8 @@ export default function Profile() {
   const [topicFilter, setTopicFilter] = useState<'all' | 'blog' | 'archived'>('all');
   const [writers, setWriters] = useState<WriterRecord[]>([]);
   const [loadingWriters, setLoadingWriters] = useState(false);
+  const [studentRequests, setStudentRequests] = useState<StudentRequest[]>([]);
+  const [loadingRequests, setLoadingRequests] = useState(false);
   const [newUid, setNewUid] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
@@ -54,8 +58,24 @@ export default function Profile() {
         .then((list) => setAllTopics(list))
         .catch((err) => console.warn('Could not load all topics:', err))
         .finally(() => setLoadingAllTopics(false));
+
+      setLoadingRequests(true);
+      getStudentRequests()
+        .then((reqs) => setStudentRequests(reqs))
+        .catch((err) => console.warn('Could not load student requests:', err))
+        .finally(() => setLoadingRequests(false));
     }
   }, [isAdmin]);
+
+  const handleDeleteStudentRequest = async (id: string) => {
+    try {
+      await deleteStudentRequest(id);
+      setStudentRequests((prev) => prev.filter((r) => r.id !== id));
+      setActionSuccess('Student access request removed.');
+    } catch (err: any) {
+      setActionError(err.message || 'Failed to remove request.');
+    }
+  };
 
   const handleToggleArchive = async (slug: string, currentlyArchived: boolean) => {
     try {
@@ -327,6 +347,50 @@ export default function Profile() {
               </button>
             </div>
           </form>
+
+          {/* Student Access Requests Inbox */}
+          <div className="pt-4 border-t border-rule space-y-3">
+            <div>
+              <h3 className="font-serif font-semibold text-lg text-ink">
+                Student Access Requests ({studentRequests.length})
+              </h3>
+              <p className="text-xs text-pencil">
+                Messages from students without an institutional email requesting access.
+              </p>
+            </div>
+            {loadingRequests ? (
+              <div className="text-xs text-pencil animate-pulse">Loading requests...</div>
+            ) : studentRequests.length === 0 ? (
+              <p className="text-xs text-pencil italic">No pending student access requests.</p>
+            ) : (
+              <div className="border border-rule divide-y divide-rule bg-paper max-h-80 overflow-y-auto">
+                {studentRequests.map((req) => (
+                  <div key={req.id} className="p-3 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-ink">
+                        {req.name} <span className="font-mono font-normal text-biro">({req.email})</span>
+                      </div>
+                      {req.id && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStudentRequest(req.id!)}
+                          className="text-[11px] text-redline hover:underline shrink-0"
+                        >
+                          Dismiss
+                        </button>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-pencil">
+                      <strong>Region:</strong> {req.region} &bull; <strong>Institute:</strong> {req.institute}
+                    </div>
+                    <p className="text-xs text-ink bg-margin/40 p-2 border border-rule/60">
+                      {req.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Manage All Published Blogs & Topics (Admin control to Archive or Delete) */}
           <div className="pt-4 border-t border-rule space-y-3">

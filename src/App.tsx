@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useAuth } from './hooks/useAuth';
 
 import { AppearanceProvider } from './context/AppearanceContext';
 import { Layout } from './components/Layout';
@@ -34,6 +35,17 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function RequireAuthorizedReader({ children }: { children: React.ReactNode }) {
+  const { user, isAuthorizedReader, loading } = useAuth();
+  if (loading) {
+    return <div className="p-8 text-pencil text-xs font-sans">Checking authorization...</div>;
+  }
+  if (!user || !isAuthorizedReader) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
 
 export default function App() {
   const [rightMargin, setRightMargin] = useState<React.ReactNode>(null);
@@ -85,9 +97,30 @@ export default function App() {
           onOpenNotice={() => setIsNoticeOpen(true)}
         >
           <Routes>
-            <Route path="/" element={<Home onOpenSearch={() => setIsSearchOpen(true)} setRightMargin={setRightMargin} />} />
-            <Route path="/t/:slug" element={<TopicPage setRightMargin={setRightMargin} />} />
-            <Route path="/t/:parentSlug/:childSlug" element={<TopicPage setRightMargin={setRightMargin} />} />
+            <Route
+              path="/"
+              element={
+                <RequireAuthorizedReader>
+                  <Home onOpenSearch={() => setIsSearchOpen(true)} setRightMargin={setRightMargin} />
+                </RequireAuthorizedReader>
+              }
+            />
+            <Route
+              path="/t/:slug"
+              element={
+                <RequireAuthorizedReader>
+                  <TopicPage setRightMargin={setRightMargin} />
+                </RequireAuthorizedReader>
+              }
+            />
+            <Route
+              path="/t/:parentSlug/:childSlug"
+              element={
+                <RequireAuthorizedReader>
+                  <TopicPage setRightMargin={setRightMargin} />
+                </RequireAuthorizedReader>
+              }
+            />
             <Route
               path="/new"
               element={
@@ -112,14 +145,14 @@ export default function App() {
                 </Suspense>
               }
             />
-            <Route path="/topics" element={<AllTopics />} />
-            <Route path="/all" element={<AllTopics />} />
-            <Route path="/seminars" element={<SeminarsPage />} />
-            <Route path="/papers" element={<PapersPage />} />
+            <Route path="/topics" element={<RequireAuthorizedReader><AllTopics /></RequireAuthorizedReader>} />
+            <Route path="/all" element={<RequireAuthorizedReader><AllTopics /></RequireAuthorizedReader>} />
+            <Route path="/seminars" element={<RequireAuthorizedReader><SeminarsPage /></RequireAuthorizedReader>} />
+            <Route path="/papers" element={<RequireAuthorizedReader><PapersPage /></RequireAuthorizedReader>} />
             <Route path="/contribute" element={<ContributePage />} />
             <Route path="/donate" element={<DonatePage />} />
-            <Route path="/recent" element={<RecentChanges />} />
-            <Route path="/tag/:tag" element={<TagPage />} />
+            <Route path="/recent" element={<RequireAuthorizedReader><RecentChanges /></RequireAuthorizedReader>} />
+            <Route path="/tag/:tag" element={<RequireAuthorizedReader><TagPage /></RequireAuthorizedReader>} />
             <Route path="/login" element={<Login />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<NotFound />} />

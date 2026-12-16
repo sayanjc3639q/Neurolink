@@ -56,3 +56,13 @@ export interface TrailStep {
   title: string;
   timestamp: number;
 }
+
+export interface StudentRequest {
+  id?: string;
+  name: string;
+  email: string;
+  region: string;
+  institute: string;
+  message: string;
+  createdAt?: Timestamp | number;
+}

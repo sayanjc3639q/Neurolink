@@ -52,6 +52,25 @@ export function useAuth() {
 
   const canEdit = Boolean(isAdmin || hasWriterRole);
 
+  const CONSUMER_DOMAINS = new Set([
+    'gmail.com',
+    'googlemail.com',
+    'yahoo.com',
+    'yahoo.co.in',
+    'outlook.com',
+    'hotmail.com',
+    'live.com',
+    'icloud.com',
+    'me.com',
+    'proton.me',
+    'protonmail.com',
+    'aol.com',
+  ]);
+
+  const emailDomain = user?.email?.split('@')[1]?.toLowerCase() || '';
+  const isInstitutionalEmail = Boolean(user?.email && emailDomain && !CONSUMER_DOMAINS.has(emailDomain));
+  const isAuthorizedReader = Boolean(canEdit || isInstitutionalEmail);
+
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
     return signInWithPopup(auth, provider);
@@ -66,6 +85,8 @@ export function useAuth() {
     isAdmin,
     isOwner: canEdit, // For backward compatibility with topic edit controls
     canEdit,
+    isInstitutionalEmail,
+    isAuthorizedReader,
     loading,
     signInWithGoogle,
     signOut,
